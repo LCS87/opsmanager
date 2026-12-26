@@ -1,0 +1,90 @@
+name: opsmanager
+
+# Infraestrutura de desenvolvimento:
+#   docker compose up -d                 -> sobe postgres e redis
+#   docker compose --profile full up -d  -> sobe tambem backend e frontend (stack completa)
+#
+# Variaveis lidas do .env (opcional; veja .env.example para os defaults).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: opsmanager-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-opsmanager}
+      POSTGRES_USER: ${POSTGRES_USER:-opsmanager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opsmanager_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: opsmanager-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    image: opsmanager-backend:local
+    container_name: opsmanager-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-opsmanager}
+      DB_USER: ${POSTGRES_USER:-opsmanager}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-opsmanager_dev}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+    image: opsmanager-frontend:local
+    container_name: opsmanager-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
