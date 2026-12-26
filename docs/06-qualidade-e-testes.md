@@ -125,7 +125,7 @@ Estratégia: E2E roda contra a stack completa (backend + PostgreSQL + Redis + fr
 
 ## 6. Qualidade contínua
 
-- CI (ver [07-devops-ci-cd.md](07-devops-ci-cd.md)): `mvn verify` (testes + ArchUnit + JaCoCo gate) e `npm run lint && npm run test -- --run && npm run build`.
+- CI (ver [07-devops-ci-cd.md](07-devops-ci-cd.md)): `./mvnw spotless:check && ./mvnw verify` (testes + ArchUnit + JaCoCo gate) e `npm run format:check && npm run lint && npm run test:ci && npm run build`.
 - Dependabot semanal para Maven, npm e GitHub Actions.
 - Análise estática: Checkstyle/Spotless (formatação) no backend; ESLint + Prettier no frontend.
 - Toda correção de bug nasce com um teste que o reproduz.

@@ -24,6 +24,8 @@
 
 **Total E0: 23 pontos.**
 
+**Status (2026-12-26):** ✅ concluído — FND-01 a FND-08 implementados na Fase 0.
+
 ## 3. Épico E1 — Identidade, Organizações e Acesso (M1)
 
 | ID | História | Critérios de aceite (resumo) | Est. |

@@ -60,10 +60,10 @@ flowchart TB
 backend/src/main/java/com/opsmanager/
 ├── OpsManagerApplication.java
 ├── shared/                     # Kernel compartilhado, sem dependência de módulos
-│   ├── domain/                 # Value objects genéricos, AggregateRoot, DomainEvent
-│   ├── application/            # Portas e utilitários de aplicação (ex.: ClockProvider, PagedResult)
-│   ├── infrastructure/         # Configuração de Jackson, JPA auditing, cache, ProblemDetail
-│   └── presentation/           # Exception handler global, filtros, cabeçalhos, OpenAPI
+│   ├── domain/                 # AggregateRoot, DomainEvent
+│   ├── application/            # PagedResult e exceções base (ResourceNotFoundException, BusinessRuleException, ConflictException)
+│   ├── infrastructure/         # Configuração de infraestrutura técnica (ex.: OpenAPI/springdoc)
+│   └── presentation/           # GlobalExceptionHandler (ProblemDetail), CorrelationIdFilter, segurança HTTP baseline, OpenAPI
 ├── auth/                       # Login, refresh, logout, switch-organization, JWT
 ├── users/                      # Identidade global, perfil, senha
 ├── organizations/              # Organizações, departamentos, membros, convites, SLA policies

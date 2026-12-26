@@ -40,9 +40,9 @@ Configuração em `application.yml` + `application-{profile}.yml`; segredos **nu
 
 ### 2.1 Backend (`backend/Dockerfile`)
 
-- Multi-stage: estágio `build` com `maven:3.9-eclipse-temurin-21` (cache de dependências com `go-offline` e `-DskipTests`) → estágio final `eclipse-temurin:21-jre-alpine`.
-- JAR em camadas (`layertools extract`) para melhor aproveitamento de cache.
-- Usuário não-root (`opsmanager`), `EXPOSE 8080`, healthcheck em `/actuator/health`.
+- Multi-stage: estágio `build` com `maven:3.9-eclipse-temurin-21` (cache de dependências com `dependency:go-offline` e `-Dmaven.test.skip=true package`) → extração em camadas → estágio final `eclipse-temurin:21-jre-alpine`.
+- JAR em camadas com `java -Djarmode=tools -jar app.jar extract --layers --launcher` para melhor aproveitamento de cache.
+- Usuário não-root (`opsmanager`), `EXPOSE 8080`, healthcheck em `/actuator/health/readiness`.
 - `JAVA_OPTS` configurável (ex.: `-XX:MaxRAMPercentage=75`).
 
 ### 2.2 Frontend (`frontend/Dockerfile`)
@@ -63,18 +63,20 @@ Configuração em `application.yml` + `application-{profile}.yml`; segredos **nu
 
 | Workflow | Gatilhos | Jobs |
 | --- | --- | --- |
-| `backend-ci.yml` | `push`/`pull_request` com `paths: backend/**`, `pom.xml`, workflow | `build-test`: setup-java 21 Temurin, cache Maven, `./mvnw -B verify` (Testcontainers usa Docker do runner `ubuntu-latest`), publica relatório JaCoCo e surefire como artefatos |
-| `frontend-ci.yml` | `push`/`pull_request` com `paths: frontend/**`, workflow | `lint-test-build`: setup-node 22 com cache npm, `npm ci`, `npm run lint`, `npm run test -- --run`, `npm run build`, artefato `dist` |
+| `backend-ci.yml` | `pull_request` (sempre) e `push` na `main` com `paths: backend/**`, workflow | job `backend-ci`: setup-java 21 Temurin, cache Maven, pré-pull das imagens dos Testcontainers, `./mvnw spotless:check` e `./mvnw verify` (Testcontainers usa o Docker do runner `ubuntu-latest`), publica surefire e JaCoCo como artefatos |
+| `frontend-ci.yml` | `pull_request` (sempre) e `push` na `main` com `paths: frontend/**`, workflow | job `frontend-ci`: setup-node 22 com cache npm, `npm ci`, `npm run format:check`, `npm run lint`, `npm run test:ci`, `npm run build`, publica `dist` como artefato |
 | `e2e.yml` | `pull_request` para `main` (labels `e2e` ou sempre a partir da Fase 5) | Sobe stack com `docker compose`, executa Playwright, publica relatório e traces em falha |
 | `docker-publish.yml` | `push` em tags `v*` e `push` na `main` (branch) | Build e push das imagens para GHCR; assinatura de imagem avaliada na Fase 5 |
 | `release.yml` | tag `v*` | Cria GitHub Release com notas geradas (changelog de commits) e anexa sumário de testes |
+
+Os workflows de CI rodam em **todo** pull request (sem filtro de path no evento `pull_request`) para que os checks obrigatórios `backend-ci` e `frontend-ci` sempre reportem; no `push` da `main`, os filtros de path evitam execuções redundantes. Na Fase 0 apenas `backend-ci.yml` e `frontend-ci.yml` estão ativos; `e2e.yml`, `docker-publish.yml` e `release.yml` entram nas fases seguintes.
 
 ### 3.2 Portões de qualidade na `main`
 
 - Pull request obrigatório (mesmo para o mantenedor), com CI verde (`backend-ci`, `frontend-ci`).
 - Histórico linear (squash merge), branches atualizadas por rebase.
 - Branch protection: sem force push, sem deleção da `main`.
-- Dependabot semanal (Maven, npm, Actions) com agrupamento por ecossistema.
+- Dependabot semanal (Maven, npm, GitHub Actions e Docker) com agrupamento por ecossistema, configurado em `.github/dependabot.yml`.
 
 ### 3.3 Cache e desempenho do CI
 

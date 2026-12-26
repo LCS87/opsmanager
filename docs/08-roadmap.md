@@ -21,17 +21,19 @@ flowchart LR
 
 **Objetivo:** repositório pronto para desenvolver com qualidade e reprodutibilidade.
 
+**Status:** ✅ concluída em 2026-12-26 (FND-01 a FND-08).
+
 | Frente | Entregáveis |
 | --- | --- |
 | Backend | Scaffold Spring Boot 3.5 (Java 21, Maven wrapper, perfis), Actuator, springdoc, `GlobalExceptionHandler` (ProblemDetail), `CorrelationIdFilter`, Flyway baseline, ArchUnit + JaCoCo + Spotless |
-| Frontend | Scaffold Angular 22 (standalone, zoneless, Material, ESLint/Prettier, Vitest, proxy `/api`) |
+| Frontend | Scaffold Angular 22 (standalone, zoneless, Material, ESLint/Prettier, Vitest, proxy `/api` e `/actuator`) |
 | Infra | `docker-compose.yml` (PostgreSQL 17 + Redis 7.4 com healthchecks), `.env.example`, Dockerfiles multi-stage, perfil `full` |
-| CI/CD | `backend-ci.yml` e `frontend-ci.yml` verdes, cache, artefatos, branch protection, templates de issue/PR |
+| CI/CD | `backend-ci.yml` e `frontend-ci.yml` verdes, cache, artefatos, Dependabot, branch protection, templates de issue/PR |
 
 **Critérios de saída**
 
 - `docker compose up -d postgres redis` sobe a infraestrutura saudável.
-- `./mvnw verify` e `npm run lint && npm run test -- --run && npm run build` verdes localmente e no CI.
+- `./mvnw verify` e `npm run format:check && npm run lint && npm run test:ci && npm run build` verdes localmente e no CI.
 - Aplicação sobe, `/actuator/health` retorna `UP` com DB e Redis, e `/swagger-ui.html` abre no perfil local.
 - ArchUnit e gate de cobertura configurados (mesmo que com o conjunto inicial mínimo de testes).
 

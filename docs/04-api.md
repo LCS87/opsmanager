@@ -35,13 +35,15 @@
 
 | Status | `code` | Quando ocorre |
 | --- | --- | --- |
-| 400 | `VALIDATION_ERROR` | DTO inválido (Bean Validation) |
+| 400 | `VALIDATION_ERROR` | DTO ou parâmetro inválido (Bean Validation) |
+| 400 | `INVALID_REQUEST_BODY` | Corpo ausente, JSON malformado ou tipo incompatível |
 | 400 | `INVALID_TRANSITION` | Transição de estado não permitida |
 | 400 | `BUSINESS_RULE_VIOLATION` | Regra de negócio violada (ex.: baixar ativo com OS aberta) |
 | 401 | `UNAUTHENTICATED` | Token ausente, inválido ou expirado |
 | 401 | `INVALID_CREDENTIALS` | E-mail ou senha incorretos |
 | 403 | `ACCESS_DENIED` | Papel sem permissão para a operação |
 | 404 | `RESOURCE_NOT_FOUND` | Recurso inexistente **ou de outra organização** |
+| 405 | `METHOD_NOT_ALLOWED` | Método HTTP não suportado para o recurso |
 | 409 | `CONFLICT` | Unicidade violada (ex.: código de ativo duplicado, e-mail já cadastrado) |
 | 422 | `UNPROCESSABLE_ENTITY` | Payload sintaticamente válido, mas semanticamente inválido (ex.: referência a departamento inativo) |
 | 423 | `ACCOUNT_LOCKED` | Muitas tentativas de login (rate limit) |
@@ -49,7 +51,7 @@
 | 503 | `SERVICE_UNAVAILABLE` | Dependência essencial indisponível (ex.: Redis durante autenticação) |
 | 500 | `INTERNAL_ERROR` | Erro inesperado (sem vazar stack trace) |
 
-Implementação: `ProblemDetail` do Spring 6 + `GlobalExceptionHandler` em `shared.presentation`. Mensagens em pt-BR para o usuário final.
+Implementação: `ProblemDetail` do Spring 6 + `GlobalExceptionHandler` em `shared.presentation.error`. O campo `traceId` corresponde ao `X-Request-Id` da requisição (gerado quando ausente ou inválido). Mensagens em pt-BR para o usuário final.
 
 ## 3. Paginação, ordenação e filtros
 

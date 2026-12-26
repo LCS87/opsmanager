@@ -4,7 +4,7 @@
 
 Centraliza organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria em um único produto multi-tenant.
 
-> **Status:** planejamento concluído. A implementação começa pela Fase 0 (fundação) descrita no [roadmap](docs/08-roadmap.md).
+> **Status:** Fase 0 (Fundação e DevOps) concluída — backend Spring Boot, frontend Angular, Docker Compose, imagens e CI configurados. Próxima etapa: Fase 1 (Identidade, Organizações e Acesso), ver [roadmap](docs/08-roadmap.md).
 
 ---
 
@@ -85,29 +85,30 @@ Monorepo com backend e frontend versionados juntos ([ADR-0006](docs/adr/0006-mon
 opsmanager/
 ├── backend/                       # API Spring Boot 3.5 (Java 21)
 │   ├── src/main/java/com/opsmanager/
-│   │   ├── auth/
-│   │   ├── users/
-│   │   ├── organizations/
-│   │   ├── assets/
-│   │   ├── serviceorders/
-│   │   ├── dashboards/
-│   │   ├── audit/
-│   │   └── shared/
-│   ├── src/main/resources/db/migration/
-│   ├── src/test/java/com/opsmanager/
+│   │   ├── shared/                # kernel: AggregateRoot, PagedResult, ProblemDetail, CorrelationId, segurança HTTP
+│   │   └── ...                    # módulos de negócio (auth, users, organizations, assets, serviceorders,
+│   │                              # dashboards, audit) entram a partir do M1
+│   ├── src/main/resources/
+│   │   ├── application*.yml       # perfis local, docker e prod
+│   │   └── db/migration/          # Flyway (V1__baseline.sql)
+│   ├── src/test/java/com/opsmanager/  # testes unitários, integração (Testcontainers) e ArchUnit
 │   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
 │   └── Dockerfile
-├── frontend/                      # SPA Angular 22
-│   └── src/app/
-│       ├── core/
-│       ├── shared/
-│       ├── layout/
-│       └── features/
+├── frontend/                      # SPA Angular 22 + Angular Material
+│   ├── src/app/
+│   │   ├── features/home/         # página inicial com status da API
+│   │   └── ...
+│   ├── proxy.conf.json            # /api e /actuator → http://localhost:8080
+│   ├── nginx.conf
+│   └── Dockerfile
 ├── docs/                          # Planejamento, arquitetura e ADRs
 │   └── adr/
-├── .github/                       # Templates de issues/PR e workflows de CI/CD
-├── docker-compose.yml
+├── .github/                       # Templates de issues/PR, workflows de CI e Dependabot
+├── docker-compose.yml             # postgres + redis (padrão) e backend + frontend (perfil "full")
+├── .env.example
 ├── CONTRIBUTING.md
+├── LICENSE
 └── README.md
 ```
 
@@ -137,7 +138,7 @@ opsmanager/
 | **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria |
 | **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 |
 
-Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md).
+Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md). A Fase 0 foi concluída em 2026-12-26 (histórias FND-01 a FND-08).
 
 ## Competências demonstradas
 
@@ -159,14 +160,52 @@ Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md).
 
 ## Como executar
 
-Ainda não implementado — os comandos serão adicionados aqui conforme a Fase 0 avançar:
+**Pré-requisitos:** JDK 21, Node 22.22+ e Docker (para PostgreSQL/Redis e para os testes de integração com Testcontainers).
+
+### Fluxo local (hot reload)
 
 ```bash
-# previsto para a Fase 0
-docker compose up -d postgres redis   # infraestrutura local
-cd backend && ./mvnw spring-boot:run  # API em http://localhost:8080
-cd frontend && npm start              # SPA em http://localhost:4200
+git clone https://github.com/LCS87/opsmanager.git
+cd opsmanager
+cp .env.example .env                  # opcional: ajuste portas e credenciais locais
+
+docker compose up -d                  # PostgreSQL 17 (5432) + Redis 7.4 (6379) com healthchecks
+
+cd backend
+./mvnw spring-boot:run                # API em http://localhost:8080 (perfil local)
+# Swagger UI: http://localhost:8080/swagger-ui.html
+# Health:     http://localhost:8080/actuator/health
+
+cd ../frontend
+npm ci
+npm start                             # SPA em http://localhost:4200 (proxy /api e /actuator → 8080)
 ```
+
+No Windows, use `mvnw.cmd` ou Git Bash para os comandos `./mvnw`.
+
+### Stack completa em containers (perfil `full`)
+
+```bash
+docker compose --profile full up -d --build
+# Frontend (nginx):  http://localhost:4200
+# API + Swagger UI:  http://localhost:8080/swagger-ui.html
+# Health via nginx:  http://localhost:4200/actuator/health
+
+docker compose --profile full down
+```
+
+### Testes e qualidade
+
+```bash
+cd backend  && ./mvnw verify          # JUnit 5, Testcontainers, ArchUnit, JaCoCo (gate 80%) e Spotless
+cd frontend && npm run format:check && npm run lint && npm run test:ci && npm run build
+```
+
+> O Docker precisa estar ativo para `./mvnw verify`: os testes de integração sobem `postgres:17-alpine` e `redis:7.4-alpine` via Testcontainers.
+
+## Licença
+
+Distribuído sob licença [MIT](LICENSE).
 
 ## Autor
 
