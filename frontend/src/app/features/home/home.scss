@@ -1,0 +1,70 @@
+.home {
+  margin: 0 auto;
+  max-width: 56rem;
+  min-height: 100dvh;
+  padding: 3rem 1.5rem;
+  display: grid;
+  align-content: center;
+  gap: 2.5rem;
+}
+
+.hero {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero__badge {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-label-large);
+}
+
+.hero h1 {
+  margin: 0;
+  font: var(--mat-sys-display-medium);
+  letter-spacing: -0.02em;
+}
+
+.hero__lead {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-large);
+}
+
+.hero__stack {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pill {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-medium);
+}
+
+.status {
+  max-width: 32rem;
+}
+
+.status__text {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+}
+
+.status__text--online {
+  color: var(--mat-sys-primary);
+}
+
+.status__text--offline {
+  color: var(--mat-sys-error);
+}

@@ -1,39 +1,59 @@
-# Frontend — OpsManager Web
+# OpsManager — Frontend
 
-SPA em **Angular 22** (standalone components, signals, zoneless, Angular Material) que consome a API em `/api/v1`.
+SPA em Angular 22 + Angular Material para a plataforma OpsManager.
 
-> **Status:** aguardando a Fase 0 (história FND-02). Este diretório receberá o projeto Angular, os testes e o `Dockerfile`.
+## Stack
 
-## Estrutura planejada
+- Angular 22 (standalone components, signals, zoneless, `OnPush`)
+- Angular Material 22 (Material 3, tema azul via `mat.theme()`)
+- TypeScript 6, RxJS 7
+- Vitest + jsdom (testes unitários via `@angular/build:unit-test`)
+- ESLint (angular-eslint) + Prettier
+- Playwright (E2E, adicionado na Fase 5 — ver `docs/06-qualidade-e-testes.md`)
+
+## Scripts
+
+| Comando                | Descrição                                                                   |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm start`            | Servidor de desenvolvimento em `http://localhost:4200` com proxy para a API |
+| `npm run build`        | Build de produção em `dist/opsmanager-web/browser`                          |
+| `npm test`             | Testes unitários em modo watch                                              |
+| `npm run test:ci`      | Testes unitários uma vez (usado no CI)                                      |
+| `npm run lint`         | ESLint                                                                      |
+| `npm run format`       | Formata com Prettier                                                        |
+| `npm run format:check` | Verifica formatação sem alterar                                             |
+
+## Proxy de desenvolvimento
+
+`proxy.conf.json` encaminha `/api/**` e `/actuator/**` para `http://localhost:8080`. Basta subir
+PostgreSQL/Redis (`docker compose up -d`) e o backend (`./mvnw spring-boot:run` em `backend/`)
+para a página inicial exibir o status "API conectada".
+
+## Estrutura atual
 
 ```
-frontend/
-├── src/app/
-│   ├── app.config.ts / app.routes.ts
-│   ├── core/                   # auth (signals), guards, interceptors, modelos
-│   ├── shared/                 # componentes de UI, pipes, utilitários
-│   ├── layout/                 # shell autenticado e layout de autenticação
-│   └── features/
-│       ├── auth/               # login, cadastro de organização, aceite de convite
-│       ├── dashboard/          # indicadores e gráficos
-│       ├── assets/             # ativos
-│       ├── service-orders/     # ordens de serviço
-│       └── admin/              # membros, convites, departamentos, SLA, auditoria
-├── e2e/                        # Playwright
-├── package.json
-├── Dockerfile
-└── nginx.conf
+src/
+  app/
+    app.ts / app.html / app.scss / app.config.ts / app.routes.ts
+    features/
+      home/          # página inicial da Fase 0 (status da API)
+  styles.scss        # tema Material 3 e estilos globais
+  index.html
 ```
 
-Referências: [docs/02-arquitetura.md](../docs/02-arquitetura.md) (seção 3), [docs/04-api.md](../docs/04-api.md) e [docs/06-qualidade-e-testes.md](../docs/06-qualidade-e-testes.md).
+As pastas `core/`, `shared/` e `features/*` de negócio (auth, assets, service-orders, dashboard…)
+serão criadas conforme `docs/02-arquitetura.md` e o backlog (`FE-01` em diante).
 
-## Comandos previstos
+## Docker
 
-```bash
-npm ci
-npm start            # http://localhost:4200 com proxy /api → http://localhost:8080
-npm run lint
-npm run test -- --run
-npm run build
-npm run e2e          # Playwright (Fase 5)
-```
+O `Dockerfile` faz build multi-stage (Node 22 → nginx 1.27) e o `nginx.conf` serve a SPA com
+fallback para `index.html`, cabeçalhos de segurança/CSP e proxy reverso de `/api/` e
+`/actuator/health` para o serviço `backend`. É usado pelo perfil `full` do `docker-compose.yml`
+na raiz do repositório.
+
+## Convenções
+
+- Componentes/arquivos seguem o style guide atual do Angular (`home.ts`, `home.html`, `home.scss`).
+- Sem NgRx: estado local com signals e serviços; ver ADR-0006 e `docs/02-arquitetura.md`.
+- Formatação: Prettier (`.prettierrc`); lint: `eslint.config.js` com `angular-eslint`.
+- Documentação e decisões: `docs/` na raiz do monorepo.

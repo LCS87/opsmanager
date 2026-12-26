@@ -1,0 +1,49 @@
+<main class="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero__badge">
+      <mat-icon aria-hidden="true">workspace_premium</mat-icon>
+      <span>Plataforma SaaS de Gestão Operacional Empresarial</span>
+    </p>
+    <h1 id="hero-title">OpsManager</h1>
+    <p class="hero__lead">
+      Organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria
+      em um só lugar.
+    </p>
+    <ul class="hero__stack" aria-label="Tecnologias">
+      @for (item of stack(); track item) {
+        <li class="pill">{{ item }}</li>
+      }
+    </ul>
+  </section>
+
+  <mat-card appearance="outlined" class="status">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">monitor_heart</mat-icon>
+      <mat-card-title>Status da plataforma</mat-card-title>
+      <mat-card-subtitle>Verificação em tempo real da API</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @switch (apiStatus()) {
+        @case ('checking') {
+          <p class="status__text" data-testid="api-status">Verificando conexão com a API…</p>
+        }
+        @case ('online') {
+          <p class="status__text status__text--online" data-testid="api-status">
+            API conectada e saudável.
+          </p>
+        }
+        @case ('offline') {
+          <p class="status__text status__text--offline" data-testid="api-status">
+            API indisponível. Suba o backend em http://localhost:8080.
+          </p>
+        }
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button matButton="outlined" type="button" (click)="checkApi()" data-testid="retry-button">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        Verificar novamente
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</main>
