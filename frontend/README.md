@@ -46,7 +46,7 @@ serão criadas conforme `docs/02-arquitetura.md` e o backlog (`FE-01` em diante)
 
 ## Docker
 
-O `Dockerfile` faz build multi-stage (Node 22 → nginx 1.27) e o `nginx.conf` serve a SPA com
+O `Dockerfile` faz build multi-stage (Node 22 → nginx 1.31) e o `nginx.conf` serve a SPA com
 fallback para `index.html`, cabeçalhos de segurança/CSP e proxy reverso de `/api/` e
 `/actuator/health` para o serviço `backend`. É usado pelo perfil `full` do `docker-compose.yml`
 na raiz do repositório.

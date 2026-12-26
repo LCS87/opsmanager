@@ -47,7 +47,7 @@ Configuração em `application.yml` + `application-{profile}.yml`; segredos **nu
 
 ### 2.2 Frontend (`frontend/Dockerfile`)
 
-- Multi-stage: `node:22-alpine` (build de produção) → `nginx:1.27-alpine`.
+- Multi-stage: `node:22-alpine` (build de produção) → `nginx:1.31-alpine`.
 - Nginx com fallback de SPA (`try_files $uri $uri/ /index.html`), compressão gzip, cache dos assets com hash e proxy `/api` → `backend:8080`.
 - Cabeçalhos de segurança (CSP compatível com Angular Material, `X-Content-Type-Options`, `Referrer-Policy`).
 
