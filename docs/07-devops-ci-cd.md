@@ -76,7 +76,7 @@ Os workflows de CI rodam em **todo** pull request (sem filtro de path no evento 
 - Pull request obrigatório (mesmo para o mantenedor), com CI verde (`backend-ci`, `frontend-ci`).
 - Histórico linear (squash merge), branches atualizadas por rebase.
 - Branch protection: sem force push, sem deleção da `main`.
-- Dependabot semanal (Maven, npm, GitHub Actions e Docker) com agrupamento por ecossistema, configurado em `.github/dependabot.yml`.
+- Dependabot semanal (Maven, npm, GitHub Actions e Docker) com agrupamento por ecossistema, configurado em `.github/dependabot.yml`. Upgrades de versão **major** são ignorados de propósito (a stack é fixada pelos ADRs — Java 21, Spring Boot 3.5, Angular 22, Node 22, PostgreSQL 17) e avaliados manualmente; security updates continuam ativos.
 
 ### 3.3 Cache e desempenho do CI
 

@@ -11,7 +11,7 @@ API REST do OpsManager em **Java 21 + Spring Boot 3.5**, organizada como monóli
 - Spring Web, Security, Data JPA, Bean Validation, Actuator, Cache e Data Redis
 - PostgreSQL 17 + Flyway (`ddl-auto=validate`, sem H2)
 - springdoc-openapi 2.10 (OpenAPI em `/v3/api-docs`, Swagger UI em `/swagger-ui.html`)
-- Testes: JUnit 5, AssertJ, MockMvc, Testcontainers (PostgreSQL 17 + Redis 7.4) e ArchUnit 1.4
+- Testes: JUnit 5, AssertJ, MockMvc, Testcontainers 1.21.4 (PostgreSQL 17 + Redis 7.4) e ArchUnit 1.4
 - Qualidade: JaCoCo (gate de 80% de linhas e branches em `domain`/`application`) e Spotless (google-java-format, estilo AOSP)
 - Sem Lombok
 

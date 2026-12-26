@@ -17,6 +17,7 @@
 
   <properties>
     <java.version>21</java.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
     <springdoc.version>2.10.3</springdoc.version>
     <archunit.version>1.4.1</archunit.version>
     <jacoco.version>0.8.16</jacoco.version>
@@ -91,14 +92,18 @@
       <artifactId>spring-boot-testcontainers</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- Versao explicita (mesma gerenciada pelo Spring Boot 3.5.16): necessaria para o
+         parser Maven do Dependabot conseguir ler o pom.xml. -->
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>junit-jupiter</artifactId>
+      <version>${testcontainers.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>postgresql</artifactId>
+      <version>${testcontainers.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>

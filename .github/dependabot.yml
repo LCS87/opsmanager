@@ -1,5 +1,10 @@
 version: 2
 
+# Atualizacoes automaticas semanais agrupadas por ecossistema.
+# Atualizacoes de versao MAJOR sao ignoradas de proposito: a stack e fixada por ADR
+# (Java 21, Spring Boot 3.5, Angular 22, Node 22, PostgreSQL 17) e upgrades major sao
+# avaliados manualmente. Security updates nao sao afetados pelos ignores.
+
 updates:
   - package-ecosystem: maven
     directory: /backend
@@ -12,6 +17,9 @@ updates:
     groups:
       maven:
         patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: /frontend
@@ -24,6 +32,9 @@ updates:
     groups:
       npm:
         patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
@@ -36,6 +47,9 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker
     directory: /backend
@@ -48,6 +62,12 @@ updates:
     groups:
       docker-backend:
         patterns: ['*']
+    ignore:
+      # Mantem Java 21 (ADR-0002): build com maven 3.9 + eclipse-temurin 21
+      - dependency-name: 'eclipse-temurin'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'maven'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: docker
     directory: /frontend
@@ -60,3 +80,9 @@ updates:
     groups:
       docker-frontend:
         patterns: ['*']
+    ignore:
+      # Mantem Node 22 (exigido pelo Angular 22); nginx aceita minor/patch
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'nginx'
+        update-types: ['version-update:semver-major']
