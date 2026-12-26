@@ -1,0 +1,48 @@
+# --- Java / Maven ---
+backend/target/
+!backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+hs_err_pid*
+replay_pid*
+
+# --- Node / Angular ---
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+npm-debug.log*
+
+# --- Testes e relatorios ---
+**/surefire-reports/
+**/failsafe-reports/
+**/jacoco.exec
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+
+# --- IDEs ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+*.swp
+
+# --- Ambientes e segredos ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db
+Desktop.ini

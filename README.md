@@ -1,0 +1,173 @@
+# OpsManager
+
+**Plataforma SaaS de Gestão Operacional Empresarial**
+
+Centraliza organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria em um único produto multi-tenant.
+
+> **Status:** planejamento concluído. A implementação começa pela Fase 0 (fundação) descrita no [roadmap](docs/08-roadmap.md).
+
+---
+
+## O problema
+
+Empresas de médio porte gerenciam operações internas (manutenção, facilities, TI, logística interna) com planilhas, e-mails e mensagens espalhadas. O resultado é falta de rastreabilidade, prazos estourados sem visibilidade, dificuldade para medir produtividade e nenhuma trilha confiável de auditoria.
+
+## A solução
+
+O OpsManager é uma plataforma web multi-tenant onde cada empresa (organização) cadastra seus departamentos, membros e ativos, recebe solicitações, acompanha ordens de serviço com SLA, mede desempenho por meio de dashboards e mantém auditoria completa das operações.
+
+### Funcionalidades
+
+| Módulo | Funcionalidades |
+| --- | --- |
+| **Identidade e acesso** | Cadastro de empresas, login com JWT + refresh token, troca de organização, convites, perfis e permissões (RBAC) |
+| **Organização** | Departamentos, membros, configurações organizacionais, políticas de SLA |
+| **Operação** | Ativos e equipamentos, abertura de solicitações, ordens de serviço, responsáveis, prazos, prioridades, máquina de estados, comentários e histórico |
+| **Indicadores** | Pendências, tempo médio de primeira resposta e resolução, aderência ao SLA, tendências, carga por responsável, top ativos, exportação CSV |
+| **Administração** | Auditoria de alterações (antes/depois), consulta de logs, controle de acesso |
+
+## Stack tecnológica
+
+| Camada | Tecnologia |
+| --- | --- |
+| Backend | Java 21 · Spring Boot 3.5.x · Spring Security · Spring Data JPA · Bean Validation · Maven |
+| Banco de dados | PostgreSQL 17 · Flyway (migrações versionadas) |
+| Cache e sessões | Redis 7.4 (refresh tokens, rate limit, cache de dashboards) |
+| Frontend | Angular 22 · TypeScript · Signals · Angular Material · Vitest · Playwright |
+| Documentação | OpenAPI 3 / Swagger UI (springdoc) |
+| Testes | JUnit 5 · AssertJ · Mockito · Testcontainers · ArchUnit · JaCoCo |
+| DevOps | Docker · Docker Compose · GitHub Actions · GHCR |
+
+Versões e justificativas: [ADR-0002](docs/adr/0002-spring-boot-3-5-e-java-21.md) e [ADR-0005](docs/adr/0005-postgresql-flyway-e-redis.md).
+
+## Arquitetura
+
+Monólito modular com Clean Architecture: um único deploy, mas com fronteiras explícitas entre módulos, domínio isolado de framework e regras de dependência verificadas por testes (ArchUnit).
+
+```mermaid
+flowchart TB
+    subgraph Client["Frontend — Angular 22 SPA"]
+        UI["Telas · Dashboards · Guards · Interceptors"]
+    end
+
+    subgraph Backend["Backend — Spring Boot 3.5 (Monólito Modular)"]
+        API["Camada de apresentação REST /api/v1"]
+        subgraph Mods["Módulos de negócio"]
+            AUTH[auth]
+            ORG[organizations]
+            USR[users]
+            AST[assets]
+            OS[serviceorders]
+            DASH[dashboards]
+            AUD[audit]
+        end
+        SHARED[[shared — kernel]]
+        API --> AUTH & ORG & USR & AST & OS & DASH & AUD
+        Mods --> SHARED
+    end
+
+    PG[(PostgreSQL 17)]
+    RD[(Redis 7.4)]
+
+    UI -->|HTTPS / JSON| API
+    Mods --> PG
+    AUTH --> RD
+    DASH --> RD
+```
+
+Detalhamento completo em [docs/02-arquitetura.md](docs/02-arquitetura.md).
+
+## Estrutura do repositório
+
+Monorepo com backend e frontend versionados juntos ([ADR-0006](docs/adr/0006-monorepo-backend-e-frontend.md)).
+
+```
+opsmanager/
+├── backend/                       # API Spring Boot 3.5 (Java 21)
+│   ├── src/main/java/com/opsmanager/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── organizations/
+│   │   ├── assets/
+│   │   ├── serviceorders/
+│   │   ├── dashboards/
+│   │   ├── audit/
+│   │   └── shared/
+│   ├── src/main/resources/db/migration/
+│   ├── src/test/java/com/opsmanager/
+│   ├── pom.xml
+│   └── Dockerfile
+├── frontend/                      # SPA Angular 22
+│   └── src/app/
+│       ├── core/
+│       ├── shared/
+│       ├── layout/
+│       └── features/
+├── docs/                          # Planejamento, arquitetura e ADRs
+│   └── adr/
+├── .github/                       # Templates de issues/PR e workflows de CI/CD
+├── docker-compose.yml
+├── CONTRIBUTING.md
+└── README.md
+```
+
+## Documentação
+
+| Documento | Conteúdo |
+| --- | --- |
+| [01 — Visão do produto](docs/01-visao-do-produto.md) | Problema, personas, escopo do MVP, requisitos funcionais e não funcionais |
+| [02 — Arquitetura](docs/02-arquitetura.md) | Monólito modular, Clean Architecture, módulos, regras de dependência, frontend |
+| [03 — Modelo de domínio](docs/03-modelo-de-dominio.md) | Agregados, modelo relacional, máquina de estados, SLA, métricas e SQL |
+| [04 — API REST](docs/04-api.md) | Convenções, endpoints, paginação, erros (RFC 9457), fluxo de autenticação |
+| [05 — Segurança e multi-tenancy](docs/05-seguranca-e-multi-tenancy.md) | JWT, refresh tokens, RBAC, isolamento por tenant, auditoria e LGPD |
+| [06 — Qualidade e testes](docs/06-qualidade-e-testes.md) | TDD, pirâmide de testes, Testcontainers, ArchUnit, E2E, performance |
+| [07 — DevOps e CI/CD](docs/07-devops-ci-cd.md) | Docker, Compose, GitHub Actions, Git, ambientes e releases |
+| [08 — Roadmap](docs/08-roadmap.md) | Fases, entregáveis, critérios de saída, riscos e evoluções |
+| [09 — Backlog](docs/09-backlog.md) | Épicos, histórias de usuário com critérios de aceite e estimativas |
+| [ADRs](docs/adr/) | Decisões arquiteturais registradas |
+
+## Roadmap resumido
+
+| Fase | Tema | Entregável principal |
+| --- | --- | --- |
+| **0** | Fundação e DevOps | Scafolds, Docker Compose, Flyway, CI verde, OpenAPI, ArchUnit |
+| **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base |
+| **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular |
+| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico |
+| **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria |
+| **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 |
+
+Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md).
+
+## Competências demonstradas
+
+| Requisito | Onde o projeto evidencia |
+| --- | --- |
+| Java 21 | Backend completo com records, sealed types, pattern matching e virtual threads (quando fizer sentido) |
+| Spring Boot | API empresarial em camadas, Actuator, validação, tratamento global de erros |
+| Spring Data JPA | Persistência com agregados mapeados, projections, queries de indicadores |
+| Spring Security | JWT stateless, refresh token rotativo, RBAC, method security, filtros de tenant |
+| Angular | SPA com signals, standalone components, guards, interceptors, dashboards e formulários |
+| PostgreSQL | Modelagem relacional, constraints, índices, queries analíticas para indicadores |
+| Redis | Cache de dashboards com invalidação, refresh tokens, rate limit, tokens de convite |
+| SOLID / Design Patterns | Ports & Adapters, State Machine, Strategy (SLA), Factory, Repository, Domain Events |
+| TDD | Pirâmide de testes, testes de domínio primeiro, Testcontainers, ArchUnit, cobertura com gate |
+| Docker | Dockerfiles multi-stage, Compose para infra local e stack completa |
+| CI/CD | GitHub Actions com path filters, cache, testes, cobertura, build de imagens e release |
+| SQL | Queries de indicadores (agregações, date_trunc, percentis) documentadas e testadas |
+| Git | Conventional Commits, branches por história, PRs com checklist, histórico linear |
+
+## Como executar
+
+Ainda não implementado — os comandos serão adicionados aqui conforme a Fase 0 avançar:
+
+```bash
+# previsto para a Fase 0
+docker compose up -d postgres redis   # infraestrutura local
+cd backend && ./mvnw spring-boot:run  # API em http://localhost:8080
+cd frontend && npm start              # SPA em http://localhost:4200
+```
+
+## Autor
+
+**Leandro Costa** — [github.com/LCS87](https://github.com/LCS87)

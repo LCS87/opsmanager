@@ -1,0 +1,27 @@
+# Normaliza fins de linha para LF no repositorio
+* text=auto eol=lf
+
+# Scripts Windows mantem CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+
+# Linguagens
+*.java text diff=java
+*.kt text diff=kotlin
+*.ts text diff=typescript
+*.md text diff=markdown
+*.sql text
+*.yml text
+*.yaml text
+*.json text
