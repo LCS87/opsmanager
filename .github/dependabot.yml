@@ -20,6 +20,9 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # Maven Wrapper fixado na linha 3.9.x pelo ADR-0002
+      - dependency-name: 'org.apache.maven:apache-maven'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: npm
     directory: /frontend
@@ -63,11 +66,10 @@ updates:
       docker-backend:
         patterns: ['*']
     ignore:
-      # Mantem Java 21 (ADR-0002): build com maven 3.9 + eclipse-temurin 21
+      # Mantem Java 21 + Maven 3.9 no estagio de build (ADR-0002); a tag e atualizada manualmente
+      - dependency-name: 'maven'
       - dependency-name: 'eclipse-temurin'
         update-types: ['version-update:semver-major']
-      - dependency-name: 'maven'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: docker
     directory: /frontend
