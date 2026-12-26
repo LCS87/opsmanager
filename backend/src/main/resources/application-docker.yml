@@ -1,0 +1,19 @@
+# Perfil da stack completa no Docker Compose (perfil "full").
+# Hosts de banco e Redis sao injetados por variaveis de ambiente no compose.
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.opsmanager: INFO

@@ -1,0 +1,19 @@
+# Perfil de desenvolvimento local.
+# Swagger UI e detalhes do health ficam habilitados apenas em desenvolvimento.
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    com.opsmanager: DEBUG

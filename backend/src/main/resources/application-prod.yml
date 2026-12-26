@@ -1,0 +1,21 @@
+# Perfil de producao / ambiente de demonstracao.
+# Swagger UI desabilitado, health sem detalhes, logs estruturados em JSON (ECS).
+# CORS deve ser configurado via CORS_ALLOWED_ORIGINS com a origem publica do frontend.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+server:
+  forward-headers-strategy: framework

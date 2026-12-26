@@ -1,0 +1,13 @@
+-- V1__baseline.sql
+-- Ponto de partida das migracoes do OpsManager.
+--
+-- Convencoes:
+--   * Nome: V{numero}__{descricao_em_snake_case}.sql (numeracao sequencial, sem pular numeros).
+--   * Migracoes aplicadas na main sao imutaveis: qualquer alteracao gera uma nova migracao.
+--   * Toda tabela de negocio tem organization_id NOT NULL com FK para organizations(id).
+--   * Timestamps em timestamptz (UTC), preenchidos pela aplicacao.
+--   * Enums persistidos como varchar com CHECK constraint.
+--
+-- As tabelas de negocio (organizations, users, memberships, ...) sao criadas a partir do M1,
+-- em migracoes V2+ (ver docs/03-modelo-de-dominio.md).
+SELECT 1;
