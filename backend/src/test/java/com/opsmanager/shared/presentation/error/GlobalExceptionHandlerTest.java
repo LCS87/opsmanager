@@ -11,9 +11,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.opsmanager.shared.application.exception.AccountLockedException;
 import com.opsmanager.shared.application.exception.BusinessRuleException;
 import com.opsmanager.shared.application.exception.ConflictException;
+import com.opsmanager.shared.application.exception.InvalidCredentialsException;
 import com.opsmanager.shared.application.exception.ResourceNotFoundException;
+import com.opsmanager.shared.application.exception.ServiceUnavailableException;
+import com.opsmanager.shared.application.exception.TooManyRequestsException;
+import com.opsmanager.shared.application.exception.UnauthenticatedException;
+import com.opsmanager.shared.application.exception.UnprocessableEntityException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
@@ -127,6 +133,69 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void credenciaisInvalidasRetornam401() throws Exception {
+        mockMvc.perform(get("/test/invalid-credentials"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
+                .andExpect(jsonPath("$.detail").value("E-mail ou senha incorretos."));
+    }
+
+    @Test
+    void naoAutenticadoRetorna401() throws Exception {
+        mockMvc.perform(get("/test/unauthenticated"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
+                .andExpect(jsonPath("$.detail").value("Autenticação necessária."));
+    }
+
+    @Test
+    void entidadeNaoProcessavelRetorna422() throws Exception {
+        mockMvc.perform(get("/test/unprocessable"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("UNPROCESSABLE_ENTITY"))
+                .andExpect(jsonPath("$.detail").value("Departamento inativo."));
+    }
+
+    @Test
+    void contaBloqueadaRetorna423() throws Exception {
+        mockMvc.perform(get("/test/account-locked"))
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"))
+                .andExpect(
+                        jsonPath("$.detail")
+                                .value(
+                                        "Muitas tentativas de login. Tente novamente em 15"
+                                                + " minutos."));
+    }
+
+    @Test
+    void muitasRequisicoesRetornam429() throws Exception {
+        mockMvc.perform(get("/test/too-many-requests"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"))
+                .andExpect(
+                        jsonPath("$.detail")
+                                .value(
+                                        "Muitas tentativas de login a partir deste endereço. Tente"
+                                                + " novamente em 5 minutos."));
+    }
+
+    @Test
+    void dependenciaIndisponivelRetorna503() throws Exception {
+        mockMvc.perform(get("/test/service-unavailable"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("SERVICE_UNAVAILABLE"))
+                .andExpect(
+                        jsonPath("$.detail")
+                                .value(
+                                        "Serviço de autenticação indisponível. Tente novamente em"
+                                                + " instantes."));
+    }
+
+    @Test
     void erroInesperadoRetorna500SemVazarDetalhesInternos() throws Exception {
         mockMvc.perform(get("/test/unexpected"))
                 .andExpect(status().isInternalServerError())
@@ -189,6 +258,40 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/test/forbidden")
         void forbidden() {
             throw new AccessDeniedException("negado");
+        }
+
+        @GetMapping("/test/invalid-credentials")
+        void invalidCredentials() {
+            throw new InvalidCredentialsException("E-mail ou senha incorretos.");
+        }
+
+        @GetMapping("/test/unauthenticated")
+        void unauthenticated() {
+            throw new UnauthenticatedException("Autenticação necessária.");
+        }
+
+        @GetMapping("/test/unprocessable")
+        void unprocessable() {
+            throw new UnprocessableEntityException("Departamento inativo.");
+        }
+
+        @GetMapping("/test/account-locked")
+        void accountLocked() {
+            throw new AccountLockedException(
+                    "Muitas tentativas de login. Tente novamente em 15 minutos.");
+        }
+
+        @GetMapping("/test/too-many-requests")
+        void tooManyRequests() {
+            throw new TooManyRequestsException(
+                    "Muitas tentativas de login a partir deste endereço. Tente novamente em 5"
+                            + " minutos.");
+        }
+
+        @GetMapping("/test/service-unavailable")
+        void serviceUnavailable() {
+            throw new ServiceUnavailableException(
+                    "Serviço de autenticação indisponível. Tente novamente em instantes.");
         }
 
         @GetMapping("/test/unexpected")
