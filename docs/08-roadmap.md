@@ -116,7 +116,7 @@ flowchart LR
 
 **Estimativa:** ~49 pontos · 4 semanas.
 
-**Status: ✅ concluída** — módulo serviceorders implementado no backend com Domain Driven Design, máquina de estados com regras de propriedade por papel, controlador REST completo e testes de integração passando. Início da fase M4 (Dashboards, Relatórios e Auditoria).
+**Status: ⏳ planejada** — começar após confirmação de estabilidade do M4. Inclui: E2E tests com Cypress, observability (MDC, Actuator, logs estruturados), performance tuning, Docker multi-stage builds, CI/CD com gates automatizados e release v1.0.0 checklist.
 
 ### M4 — Dashboards, Relatórios e Auditoria
 
