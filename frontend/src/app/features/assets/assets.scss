@@ -1,0 +1,29 @@
+/* Componentes de ativo */
+
+mat-table {
+  .priority--critical { color: #b71c1c; font-weight: bold; }
+  .priority--high { color: #d84315; font-weight: bold; }
+  .priority--medium { color: #ed6c02; font-weight: bold; }
+  .priority--low { color: #6a1b9a; font-weight: bold; }
+
+  .status--active { color: #2e7d32; }
+  .status--in-maintenance { color: #f57c00; }
+  .status--inactive { color: #5c6bc0; }
+  .status--retired { color: #757575; text-decoration: line-through; }
+
+  th.mat-header-cell, td.mat-cell {
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: var(--mat-text-secondary, #757575);
+    & > mat-icon { font-size: 4rem; margin-bottom: 1rem; }
+  }
+}
+
+/* Estilos para o menu de ações */
+.mat-menu-item {
+  .mat-icon { font-size: 1.2rem; }
+}

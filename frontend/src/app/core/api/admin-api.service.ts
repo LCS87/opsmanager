@@ -142,4 +142,19 @@ export class AdminApiService {
   getAuditLog(id: number): Observable<AuditLogDetail> {
     return this.http.get<AuditLogDetail>(`${this.api}/audit-logs/${id}`);
   }
+
+  // --- Ativos ---
+
+  interface AssetListParams {
+    status?: string;
+    q?: string;
+  }
+
+  listAssets(params: AssetListParams = {}): Observable<PageResponse<Asset>> {
+    const httpParams = buildParams({
+      status: params.status,
+      q: params.q,
+    });
+    return this.http.get<PageResponse<Asset>>(`${this.api}/assets`, { params: httpParams });
+  }
 }

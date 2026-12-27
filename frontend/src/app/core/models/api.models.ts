@@ -229,3 +229,23 @@ export interface AuditLogQuery {
   page?: number;
   size?: number;
 }
+
+export interface Asset {
+  id: string;
+  code: string;
+  name: string;
+  type: string;
+  criticality: Priority;
+  status: string;
+  serialNumber?: string | null;
+  location?: string | null;
+  acquiredOn?: string | null;
+  warrantyUntil?: string | null;
+  notes?: string | null;
+  organizationId: string;
+  departmentId?: string | null;
+  custodianId?: string | null;
+  createdBy?: string | null;
+  updatedAt: string;
+  version: number;
+}

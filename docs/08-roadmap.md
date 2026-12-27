@@ -59,9 +59,26 @@ flowchart LR
 
 **Estimativa:** ~67 pontos · 5 a 6 semanas.
 
+### M2 — Gestão de Ativos
+
+**Objetivo:** CRUD completo de ativos com ciclo de vida, filtros e telas. Os ativos são equipamentos/recursos pertencentes a uma organização, com código e série únicos, status (ACTIVE/IN_MAINTENANCE/INACTIVE/RETIRED) e SLA associado.
+
+| Frente | Entregáveis |
+| --- | --- |
+| Backend | CRUD de ativos (criar, detalhar, atualizar, excluir/baixar); unicidade de código e série por organização; transições de status (ATIVE → IN_MAINTENANCE → INACTIVE → RETIRED); baixa bloqueada com OS em OPEN/IN_PROGRESS/WAITING (`409`); filtros, paginação e ordenação; endpoint de ordens por ativo; RBAC (ORG_ADMIN/MANAGER/AGENT escrevem) |
+| Frontend | Listagem com busca e filtros (status, busca textual, tipo, criticidade, departamento); formulário de criação/edição com validação; detalhe com status, responsável e ordens vinculadas; feedback de erro/sucesso; paginação e ordenação |
+| Testes | Regras de ciclo de vida (unidade), unicidade e isolamento (integração), RBAC, transições persistidas e bloqueio de baixa com OS aberta |
+
+**Critérios de saída**
+
+- Gestor cadastra ativo com código e série únicos; agente altera status para manutenção; admin tenta baixar ativo com OS aberta e recebe `409` com mensagem clara.
+- Listagem responde aos filtros e à paginação com testes de integração.
+
+**Estimativa:** ~18 pontos · 1,5 semana.
+
 ---
 
-### M2 — Gestão de Ativos
+### M3 — Solicitações e Ordens de Serviço
 
 **Objetivo:** CRUD completo de ativos com ciclo de vida, filtros e telas.
 
