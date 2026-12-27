@@ -146,7 +146,7 @@ opsmanager/
 | **0** | Fundação e DevOps | Scafolds, Docker Compose, Flyway, CI, OpenAPI, ArchUnit | ✅ concluída (2026-12-26) |
 | **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base | ✅ concluída (2026-12-27) |
 | **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ✅ concluída |
-| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | 🚧 em andamento |
+| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | ✅ concluída |
 | **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria | ⏳ planejada |
 | **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 | ⏳ planejada |
 
