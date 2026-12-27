@@ -46,6 +46,9 @@ jobs:
       - name: Build, testes, ArchUnit e cobertura (verify)
         run: ./mvnw -B -ntp verify
 
+      - name: Verificar ArchUnit (R1-R7)
+        run: ./mvnw -B -ntp org.archunit:archunit-maven-plugin:check
+
       - name: Publicar relatorios de teste e cobertura
         if: always()
         uses: actions/upload-artifact@v7
@@ -56,3 +59,11 @@ jobs:
             backend/target/site/jacoco/
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Postar cobertura JaCoCo no Codecov
+        if: always() && env.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@v4
+        with:
+          token: \${{ env.CODECOV_TOKEN }}
+          files: backend/target/site/jacoco/jacoco.xml
+          fail-on-error: false
