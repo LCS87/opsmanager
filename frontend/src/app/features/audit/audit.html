@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>OpsManager - Auditoria</title>
+</head>
+<body>
+  <mat-toolbar color="primary">
+    <span mat-list-item>Histórico de Auditoria</span>
+    <span class="spacer"></span>
+    <button mat-icon-button aria-label="Limpar filtros" (click)="resetQuery()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="container">
+    <!-- Filtros -->
+    <mat-card class="filter-card">
+      <mat-card-header>
+        <mat-card-title>Filtros</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ator (e-mail)</mat-label>
+          <input matInput [(ngModel)]="query().actorId" (ngModelChange)="onSearch()" placeholder="Digite e-mail">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ação</mat-label>
+          <input matInput [(ngModel)]="query().action" (ngModelChange)="onSearch()" placeholder="Ex: CREATE, UPDATE, DELETE">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Entidade</mat-label>
+          <input matInput [(ngModel)]="query().entityType" (ngModelChange)="onSearch()" placeholder="Ex: ServiceOrder, Asset, Member">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Entidade ID</mat-label>
+          <input matInput [(ngModel)]="query().entityId" (ngModelChange)="onSearch()" placeholder="UUID da entidade">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Período Inicial</mat-label>
+          <input matInput [matDatepicker]="pickerFrom" [(ngModel)]="query().from" (ngModelChange)="onSearch()">
+          <mat-datepicker-toggle matPrefix [for]="pickerFrom"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFrom></mat-datepicker-toggle>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Período Final</mat-label>
+          <input matInput [matDatepicker]="pickerTo" [(ngModel)]="query().to" (ngModelChange)="onSearch()">
+          <mat-datepicker-toggle matPrefix [for]="pickerTo"></mat-datepicker-toggle>
+          <mat-datepicker #pickerTo></mat-datepicker-toggle>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-raised-button color="primary" (click)="load()">
+            <mat-icon>refresh</mat-icon> Atualizar
+          </button>
+          <button mat-button (click)="resetQuery()">Limpar</button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Lista de logs -->
+    <mat-card *ngIf="!loading" class="logs-card">
+      <mat-card-header>
+        <mat-card-title>Logs de Auditoria</mat-card-title>
+        <mat-card-subtitle>
+          Total: {{ total() }} registros · Página {{ page() }} de {{ ceil(total() / size()) }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="loading" class="loading-state">
+          <mat-spinner diameter="30"></mat-spinner>
+          <p>Carregando logs...</p>
+        </div>
+
+        <div *ngIf="!loading && logs().length === 0" class="empty-state">
+          <mat-icon>history</mat-icon>
+          <p>Nenhum log encontrado com os filtros aplicados.</p>
+        </div>
+
+        <table mat-table [dataSource]="logs()" class="mat-table">
+
+          <!-- Coluna Ator -->
+          <ng-container matColumnDef="actorEmail">
+            <th mat-header-cell *matHeaderCellDef>Ator</th>
+            <td mat-cell *matCellDef="let element">{{ element.actorEmail || 'System' }}</td>
+          </ng-container>
+
+          <!-- Coluna Ação -->
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Ação</th>
+            <td mat-cell *matCellDef="let element">{{ element.action }}</td>
+          </ng-container>
+
+          <!-- Coluna Entidade -->
+          <ng-container matColumnDef="entityType">
+            <th mat-header-cell *matHeaderCellDef>Entidade</th>
+            <td mat-cell *matCellDef="let element">{{ element.entityType }}</td>
+          </ng-container>
+
+          <!-- Coluna Entidade ID -->
+          <ng-container matColumnDef="entityId">
+            <th mat-header-cell *matHeaderCellDef>Entidade ID</th>
+            <td mat-cell *matCellDef="let element">{{ element.entityId || '-' }}</td>
+          </ng-container>
+
+          <!-- Coluna Resumo -->
+          <ng-container matColumnDef="summary">
+            <th mat-header-cell *matHeaderCellDef>Resumo</th>
+            <td mat-cell *matCellDef="let element">{{ element.summary || '-' }}</td>
+          </ng-container>
+
+          <!-- Coluna Data -->
+          <ng-container matColumnDef="occurredAt">
+            <th mat-header-cell *matHeaderCellDef>Data/Hora</th>
+            <td mat-cell *matCellDef="let element">{{ element.occurredAt | date:'medium' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+
+        <mat-card-actions>
+          <button mat-button (click)="deleteLog">Excluir selecionado</button>
+          <span class="spacer"></span>
+          <button mat-icon-button mat-menu-trigger aria-label="Menu">
+            <mat-icon>more_vert</mat-icon>
+          </mat-menu>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="resetQuery()">Limpar todos os filtros</button>
+            <button mat-menu-item>Exportar CSV</button>
+          </mat-menu>
+        </mat-card-actions>
+      </mat-card-content>
+    </mat-card>
+
+    <div *ngIf="loading" class="loading-overlay">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Carregando logs de auditoria...</p>
+    </div>
+  </div>
+</body>
+</html>

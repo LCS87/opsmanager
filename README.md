@@ -147,7 +147,7 @@ opsmanager/
 | **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base | ✅ concluída (2026-12-27) |
 | **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ✅ concluída |
 | **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | ✅ concluída |
-| **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria | ⏳ planejada |
+| **4** | Dashboards, relatórios e auditoria | Cards de indicadores, filtros, timeline, exportação CSV, consulta de auditoria | 🚧 em andamento |
 | **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 | ⏳ planejada |
 
 Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md). A Fase 0 foi concluída em 2026-12-26 (histórias FND-01 a FND-08) e a Fase 1 em 2026-12-27 (histórias AUTH-01 a AUTH-05, SEC-01 a SEC-02, ORG-01 a ORG-04, USR-01, AUD-01, FE-01 a FE-03; ver [backlog](docs/09-backlog.md)).

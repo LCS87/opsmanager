@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>OpsManager - Dashboards</title>
+</head>
+<body>
+  <mat-toolbar color="primary">
+    <span mat-list-item>OpsManager Dashboards</span>
+    <span class="spacer"></span>
+    <button mat-icon-button aria-label="Refresh">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="container">
+    <!-- Indicadores em Cards -->
+    <section *ngIf="loading" class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Carregando indicadores...</p>
+    </section>
+
+    <section *ngIf="error" class="error-state">
+      <mat-icon>error</mat-icon>
+      <p>{{ error }}</p>
+      <button mat-button (click)="load()">Tentar novamente</button>
+    </section>
+
+    <section *ngIf="!loading && !error" class="indicators-section">
+      <div class="indicators-grid">
+        <!-- Cards de indicadores -->
+        <mat-card *ngFor="let indicator of dashboards()" class="indicator-card">
+          <mat-card-header>
+            <mat-card-title>{{ indicator.label }}</mat-card-title>
+            <mat-card-subtitle>{{ indicator.subtitle }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="value {{ indicator.criticality }}">{{ indicator.value }}</div>
+            <small *ngIf="indicator.trend">Trend: {{ indicator.trend }}</small>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Estado vazio -->
+        <div *ngIf="dashboards().length === 0" class="empty-state">
+          <mat-icon>dashboard</mat-icon>
+          <p>Nenhum indicador disponível</p>
+        </div>
+      </div>
+
+      <!-- Listagens -->
+      <div class="listings-section">
+        <mat-card class="listing-card">
+          <mat-card-header>
+            <mat-card-title>Ordens por Status</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <table mat-table [dataSource]="statusData()" class="mat-table">
+              
+              <!-- Coluna Status -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let element">{{ element.status }}</td>
+              </ng-container>
+
+              <!-- Coluna Contagem -->
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef>Contagem</th>
+                <td mat-cell *matCellDef="let element">{{ element.count }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="listing-card">
+          <mat-card-header>
+            <mat-card-title>Ordens Recentes</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <table mat-table [dataSource]="recentesData()" class="mat-table">
+              
+              <!-- Coluna OS Number -->
+              <ng-container matColumnDef="orderNumber">
+                <th mat-header-cell *matHeaderCellDef>OS</th>
+                <td mat-cell *matCellDef="let element">{{ element.orderNumber }}</td>
+              </ng-container>
+
+              <!-- Coluna Título -->
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>Título</th>
+                <td mat-cell *matCellDef="let element">{{ element.title }}</td>
+              </ng-container>
+
+              <!-- Coluna Status -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let element">{{ element.status }}</td>
+              </ng-container>
+
+              <!-- Coluna Data -->
+              <ng-container matColumnDef="createdAt">
+                <th mat-header-cell *matHeaderCellDef>Criada em</th>
+                <td mat-cell *matCellDef="let element">{{ element.createdAt | date:'short' }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="listing-card">
+          <mat-card-header>
+            <mat-card-title>Top Ativos</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <table mat-table [dataSource]="topAtivosData()" class="mat-table">
+              
+              <!-- Coluna Ranking -->
+              <ng-container matColumnDef="rank">
+                <th mat-header-cell *matHeaderCellDef>Rank</th>
+                <td mat-cell *matCellDef="let element">{{ element.rank }}</td>
+              </ng-container>
+
+              <!-- Coluna Código -->
+              <ng-container matColumnDef="code">
+                <th mat-header-cell *matHeaderCellDef>Código</th>
+                <td mat-cell *matCellDef="let element">{{ element.code }}</td>
+              </ng-container>
+
+              <!-- Coluna Nome -->
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Nome</th>
+                <td mat-cell *matCellDef="let element">{{ element.name }}</td>
+              </ng-container>
+
+              <!-- Coluna Criticidade -->
+              <ng-container matColumnDef="criticality">
+                <th mat-header-cell *matHeaderCellDef>Critic.</th>
+                <td mat-cell *matCellDef="let element">{{ element.criticality }}</td>
+              </ng-container>
+
+              <!-- Coluna Ordens -->
+              <ng-container matColumnDef="orders">
+                <th mat-header-cell *matHeaderCellDef>Ordens</th>
+                <td mat-cell *matCellDef="let element">{{ element.orders }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

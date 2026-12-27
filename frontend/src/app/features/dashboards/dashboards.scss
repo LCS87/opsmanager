@@ -1,0 +1,90 @@
+@use '../styles/variables';
+
+.indicators-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: $grid-gap;
+  margin-bottom: $spacing-lg;
+}
+
+.indicator-card {
+  @include mat-card;
+  padding: $spacing-md;
+  @include ripple;
+
+  .value {
+    font-size: $font-size-xxl;
+    font-weight: $font-weight-bold;
+    margin-bottom: $spacing-xs;
+    &[class*="high"] { color: $color-red-600; }
+    &[class*="medium"] { color: $color-orange-600; }
+    &[class*="low"] { color: $color-green-600; }
+    &[class*="information"] { color: $color-blue-600; }
+  }
+
+  mat-card-title {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    margin-bottom: $spacing-xxs;
+  }
+
+  mat-card-subtitle {
+    font-size: $font-size-xs;
+    color: $color-gray-500;
+    margin-top: $spacing-xxs;
+  }
+}
+
+.loading-state,
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+}
+
+.error-state mat-icon {
+  color: $color-red-600;
+  font-size: 48px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: $spacing-2xl;
+  mat-icon {
+    font-size: 64px;
+    color: $color-gray-300;
+    margin-bottom: $spacing-sm;
+  }
+}
+
+.listings-section {
+  .listing-card {
+    @include mat-card;
+    margin-bottom: $spacing-md;
+
+    mat-card-title {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      color: $color-gray-700;
+      margin-bottom: $spacing-xs;
+    }
+
+    mat-card-content {
+      padding: $spacing-md;
+    }
+  }
+}
+
+.mat-table {
+  width: 100%;
+  .mat-header-cell,
+  .mat-cell {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
+  }
+  .mat-header-row {
+    background-color: $color-gray-100;
+  }
+}

@@ -1,0 +1,84 @@
+@use '../styles/variables';
+
+.filter-card {
+  @include mat-card;
+  margin-bottom: $spacing-md;
+
+  mat-card-title {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    margin-bottom: $spacing-xs;
+  }
+
+  mat-card-content {
+    padding: $spacing-md;
+
+    .full-width {
+      width: 100%;
+      margin-bottom: $spacing-sm;
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: $spacing-sm;
+      margin-top: $spacing-md;
+    }
+  }
+}
+
+.logs-card {
+  @include mat-card;
+
+  mat-card-title {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-gray-700;
+    margin-bottom: $spacing-xs;
+  }
+
+  mat-card-subtitle {
+    font-size: $font-size-xxs;
+    color: $color-gray-500;
+    margin-top: $spacing-xxs;
+  }
+
+  mat-card-actions {
+    padding: $spacing-sm $spacing-md;
+    border-top: 1px solid $color-gray-200;
+
+    button {
+      @include ripple;
+    }
+  }
+}
+
+.loading-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: $spacing-2xl;
+  mat-icon {
+    font-size: 64px;
+    color: $color-gray-300;
+    margin-bottom: $spacing-sm;
+  }
+}
+
+.mat-table {
+  width: 100%;
+  .mat-header-cell,
+  .mat-cell {
+    padding: $spacing-sm $spacing-md;
+    font-size: $font-size-sm;
+  }
+  .mat-header-row {
+    background-color: $color-gray-100;
+  }
+}

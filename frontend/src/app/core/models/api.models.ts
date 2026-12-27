@@ -249,3 +249,32 @@ export interface Asset {
   updatedAt: string;
   version: number;
 }
+
+/** Indicadores de dashboard para cards (pendências, SLA, MTFR, MTTR, etc.). */
+export interface DashboardIndicator {
+  id: string;
+  label: string;
+  value: string;
+  subtitle: string;
+  criticality: string;
+  trend: string;
+  isPositive: boolean;
+}
+
+/** Item resumido da lista de ordens de serviço (usado em tabelas e cards). */
+export interface ServiceOrderListItem {
+  id: string;
+  orderNumber: string;
+  title: string;
+  status: OrderStatus;
+  origin: string;
+  priority: string;
+  criticality: string;
+  requesterName: string;
+  assigneeName: string | null;
+  createdAt: string;
+}
+
+type OrderStatus = 'OPEN' | 'IN_PROGRESS' | 'WAITING' | 'RESOLVED' | 'CLOSED' | 'CANCELED';
+type UUID = string;
+type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';

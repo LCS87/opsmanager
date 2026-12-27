@@ -116,7 +116,7 @@ flowchart LR
 
 **Estimativa:** ~49 pontos · 4 semanas.
 
-**Status: ✅ concluída** — módulo serviceorders implementado no backend com Domain Driven Design, máquina de estados com regras de propriedade por papel, controlador REST completo e testes de integração passando. Frontend planejado para próxima fase (M4).
+**Status: ✅ concluída** — módulo serviceorders implementado no backend com Domain Driven Design, máquina de estados com regras de propriedade por papel, controlador REST completo e testes de integração passando. Início da fase M4 (Dashboards, Relatórios e Auditoria).
 
 ### M4 — Dashboards, Relatórios e Auditoria
 

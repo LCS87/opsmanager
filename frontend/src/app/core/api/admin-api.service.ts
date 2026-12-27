@@ -157,4 +157,78 @@ export class AdminApiService {
     });
     return this.http.get<PageResponse<Asset>>(`${this.api}/assets`, { params: httpParams });
   }
+
+  // --- Dashboards ---
+
+  getDashboardIndicators(): Observable<DashboardIndicator[]> {
+    return this.http.get<DashboardIndicator[]>(`${this.api}/dashboard`);
+  }
+
+  listAuditLogs(query: AuditLogQuery = {}): Observable<PageResponse<AuditLogSummary>> {
+    const params = buildParams({
+      actorId: query.actorId,
+      action: query.action,
+      entityType: query.entityType,
+      entityId: query.entityId,
+      from: query.from,
+      to: query.to,
+      page: query.page ?? 0,
+      size: query.size ?? 20,
+    });
+    return this.http.get<PageResponse<AuditLogSummary>>(`${this.api}/audit-logs`, { params });
+  }
+
+  getAuditLog(id: number): Observable<AuditLogDetail> {
+    return this.http.get<AuditLogDetail>(`${this.api}/audit-logs/${id}`);
+  }
+
+  // --- Service Orders ---
+
+  interface ServiceOrderListParams {
+    status?: OrderStatus;
+    title?: string;
+    requesterId?: UUID;
+    departmentId?: UUID;
+    from?: string;
+    to?: string;
+  }
+
+  listServiceOrders(params: ServiceOrderListParams = {}): Observable<ServiceOrderListItem[]> {
+    const httpParams = buildParams({
+      status: params.status,
+      title: params.title,
+      requesterId: params.requesterId,
+      departmentId: params.departmentId,
+      from: params.from,
+      to: params.to,
+    });
+    return this.http.get<ServiceOrderListItem[]>(`${this.api}/service-orders`, { params: httpParams });
+  }
 }
+
+interface DashboardIndicator {
+  id: string;
+  label: string;
+  value: string;
+  subtitle: string;
+  criticality: string;
+  trend: string;
+  isPositive: boolean;
+}
+
+interface ServiceOrderListItem {
+  id: UUID;
+  orderNumber: string;
+  title: string;
+  status: OrderStatus;
+  origin: string;
+  priority: string;
+  criticality: string;
+  requesterName: string;
+  assigneeName: string | null;
+  createdAt: string;
+}
+
+type OrderStatus = 'OPEN' | 'IN_PROGRESS' | 'WAITING' | 'RESOLVED' | 'CLOSED' | 'CANCELED';
+type UUID = string;
+type Priority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
