@@ -1,0 +1,31 @@
+<div class="auth-layout">
+  <aside class="auth-layout__brand">
+    <div class="brand">
+      <span class="brand__mark"><mat-icon aria-hidden="true">hub</mat-icon></span>
+      <span class="brand__name">OpsManager</span>
+    </div>
+    <div class="auth-layout__pitch">
+      <h1>Operação sob controle,<br />do chamado ao indicador.</h1>
+      <p>
+        Organizações, equipes, ativos, ordens de serviço, SLA e auditoria em uma única plataforma
+        multi-tenant.
+      </p>
+      <ul>
+        <li><mat-icon>verified_user</mat-icon> Papéis e permissões por organização</li>
+        <li><mat-icon>history</mat-icon> Trilha de auditoria confiável</li>
+        <li><mat-icon>timer</mat-icon> Políticas de SLA por prioridade</li>
+      </ul>
+    </div>
+    <p class="auth-layout__foot">© {{ year }} OpsManager</p>
+  </aside>
+
+  <main class="auth-layout__content">
+    <div class="auth-layout__mobile-brand">
+      <a class="brand" routerLink="/" aria-label="OpsManager - página inicial">
+        <span class="brand__mark"><mat-icon>hub</mat-icon></span>
+        <span class="brand__name">OpsManager</span>
+      </a>
+    </div>
+    <router-outlet />
+  </main>
+</div>

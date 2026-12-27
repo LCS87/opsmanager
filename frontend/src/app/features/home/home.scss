@@ -1,8 +1,45 @@
+.topnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0;
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--mat-sys-on-surface);
+    text-decoration: none;
+    font: var(--mat-sys-title-medium);
+    font-weight: 700;
+  }
+
+  &__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
 .home {
   margin: 0 auto;
   max-width: 56rem;
-  min-height: 100dvh;
-  padding: 3rem 1.5rem;
+  min-height: calc(100dvh - 5rem);
+  padding: 2rem 1.5rem 3rem;
   display: grid;
   align-content: center;
   gap: 2.5rem;

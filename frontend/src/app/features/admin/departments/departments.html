@@ -1,0 +1,145 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1>Departamentos</h1>
+      <p>Organize a estrutura da organização e consulte os departamentos disponíveis.</p>
+    </div>
+    @if (canCreate()) {
+      <div class="page__actions">
+        <button
+          matButton="filled"
+          type="button"
+          (click)="openCreate()"
+          data-testid="new-department-button"
+        >
+          <mat-icon aria-hidden="true">add</mat-icon>
+          Novo departamento
+        </button>
+      </div>
+    }
+  </header>
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <mat-form-field appearance="outline">
+          <mat-label>Buscar</mat-label>
+          <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+          <input
+            matInput
+            formControlName="q"
+            placeholder="Nome do departamento"
+            data-testid="department-q-input"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Situação</mat-label>
+          <mat-select formControlName="active" data-testid="department-active-filter">
+            <mat-option value="">Todos</mat-option>
+            <mat-option value="true">Ativos</mat-option>
+            <mat-option value="false">Inativos</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="filters__actions">
+          <button matButton="filled" type="submit" data-testid="apply-filters">Filtrar</button>
+          <button matButton type="button" (click)="clearFilters()">Limpar</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="table-card">
+    <mat-card-content>
+      @if (loading()) {
+        <div class="loading-row" role="status">
+          <mat-spinner diameter="28" aria-hidden="true" />
+          <span>Carregando departamentos...</span>
+        </div>
+      } @else if (departments().length === 0) {
+        <div class="empty-state" data-testid="departments-empty">
+          <mat-icon aria-hidden="true">apartment</mat-icon>
+          <strong>Nenhum departamento encontrado</strong>
+          <span>
+            @if (canCreate()) {
+              Crie o primeiro departamento ou ajuste os filtros.
+            } @else {
+              Ajuste os filtros para ampliar a busca.
+            }
+          </span>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table mat-table [dataSource]="departments()" class="data-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Departamento</th>
+              <td mat-cell *matCellDef="let department">
+                <span class="cell-main">{{ department.name }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Situação</th>
+              <td mat-cell *matCellDef="let department">
+                <span
+                  class="chip"
+                  [class.chip--success]="department.active"
+                  [class.chip--error]="!department.active"
+                >
+                  {{ department.active ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Criado em</th>
+              <td mat-cell *matCellDef="let department">{{ formatDate(department.createdAt) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Ações</th>
+              <td mat-cell *matCellDef="let department">
+                <div class="cell-actions">
+                  <button
+                    matIconButton
+                    type="button"
+                    [attr.aria-label]="'Renomear ' + department.name"
+                    (click)="openRename(department)"
+                    data-testid="rename-department-button"
+                  >
+                    <mat-icon aria-hidden="true">edit</mat-icon>
+                  </button>
+                  @if (department.active) {
+                    <button
+                      matIconButton
+                      type="button"
+                      [attr.aria-label]="'Excluir ' + department.name"
+                      (click)="deactivate(department)"
+                      data-testid="delete-department-button"
+                    >
+                      <mat-icon aria-hidden="true">delete</mat-icon>
+                    </button>
+                  } @else {
+                    <button
+                      matButton
+                      type="button"
+                      (click)="reactivate(department)"
+                      data-testid="reactivate-department-button"
+                    >
+                      <mat-icon aria-hidden="true">restore</mat-icon>
+                      Reativar
+                    </button>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

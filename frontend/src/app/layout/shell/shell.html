@@ -1,0 +1,122 @@
+<mat-sidenav-container class="shell" autosize>
+  <mat-sidenav
+    class="shell__sidenav"
+    mode="side"
+    [opened]="sidenavOpened()"
+    (openedChange)="sidenavOpened.set($event)"
+    aria-label="Navegação principal"
+  >
+    <div class="sidenav__inner">
+      <div class="sidenav__header">
+        <span class="sidenav__logo" aria-hidden="true"><mat-icon>hub</mat-icon></span>
+        <div class="sidenav__titles">
+          <span class="sidenav__brand">OpsManager</span>
+          <span class="sidenav__org" data-testid="sidenav-org">{{
+            activeOrganization()?.name
+          }}</span>
+        </div>
+      </div>
+
+      <mat-divider />
+
+      <mat-nav-list class="sidenav__nav">
+        @for (item of navItems(); track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            [attr.data-testid]="'nav-' + item.route"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      </mat-nav-list>
+
+      <div class="sidenav__footer">
+        <span class="role-badge" data-testid="role-badge">{{ roleLabel() }}</span>
+        <span class="sidenav__version">OpsManager · Fase 1</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell__main">
+    <mat-toolbar class="topbar">
+      <button
+        matIconButton
+        type="button"
+        aria-label="Alternar menu lateral"
+        (click)="toggleSidenav()"
+      >
+        <mat-icon aria-hidden="true">menu</mat-icon>
+      </button>
+
+      <span class="topbar__spacer"></span>
+
+      <button
+        matButton
+        type="button"
+        class="topbar__org"
+        [matMenuTriggerFor]="orgMenu"
+        [disabled]="switching()"
+        data-testid="org-switcher"
+      >
+        <mat-icon aria-hidden="true">business</mat-icon>
+        <span class="topbar__org-name">{{ activeOrganization()?.name }}</span>
+        @if ((organizations()?.length ?? 0) > 1) {
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        }
+      </button>
+
+      <button
+        matButton
+        type="button"
+        class="topbar__user"
+        [matMenuTriggerFor]="userMenu"
+        data-testid="user-menu-button"
+      >
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="topbar__user-name">{{ user()?.name }}</span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<mat-menu #orgMenu="matMenu" xPosition="before">
+  <div class="menu-caption">Trocar organização</div>
+  @for (org of organizations(); track org.id) {
+    <button
+      mat-menu-item
+      type="button"
+      (click)="switchOrganization(org)"
+      [disabled]="org.id === activeOrganization()?.id"
+    >
+      <mat-icon aria-hidden="true">
+        {{ org.id === activeOrganization()?.id ? 'check_circle' : 'business' }}
+      </mat-icon>
+      <span>{{ org.name }}</span>
+      <span class="menu-hint">{{ labelFor(org.role) }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #userMenu="matMenu" xPosition="before">
+  <div class="user-menu__header">
+    <strong>{{ user()?.name }}</strong>
+    <span>{{ user()?.email }}</span>
+  </div>
+  <button mat-menu-item type="button" (click)="openProfile()">
+    <mat-icon aria-hidden="true">person</mat-icon>
+    <span>Meu perfil</span>
+  </button>
+  <button mat-menu-item type="button" (click)="logout()" data-testid="logout-button">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    <span>Sair</span>
+  </button>
+</mat-menu>

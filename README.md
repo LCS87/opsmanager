@@ -4,7 +4,7 @@
 
 Centraliza organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria em um único produto multi-tenant.
 
-> **Status:** Fase 0 (Fundação e DevOps) concluída — backend Spring Boot, frontend Angular, Docker Compose, imagens e CI configurados. Próxima etapa: Fase 1 (Identidade, Organizações e Acesso), ver [roadmap](docs/08-roadmap.md).
+> **Status:** Fases 0 (Fundação e DevOps) e 1 (Identidade, Organizações e Acesso) concluídas — cadastro de empresa, login JWT com refresh rotativo, RBAC, multi-tenancy, membros, convites, departamentos, configurações, políticas de SLA, auditoria e telas Angular funcionando de ponta a ponta. Próxima etapa: Fase 2 (Gestão de Ativos), ver [roadmap](docs/08-roadmap.md).
 
 ---
 
@@ -86,19 +86,31 @@ opsmanager/
 ├── backend/                       # API Spring Boot 3.5 (Java 21)
 │   ├── src/main/java/com/opsmanager/
 │   │   ├── shared/                # kernel: AggregateRoot, PagedResult, ProblemDetail, CorrelationId, segurança HTTP
-│   │   └── ...                    # módulos de negócio (auth, users, organizations, assets, serviceorders,
-│   │                              # dashboards, audit) entram a partir do M1
+│   │   ├── auth/                  # login, refresh rotativo, logout, switch-organization, JWT, RBAC
+│   │   ├── users/                 # identidade global, perfil e troca de senha
+│   │   ├── organizations/         # organização, departamentos, membros, convites, políticas de SLA
+│   │   ├── audit/                 # trilha append-only, sanitização e consulta paginada
+│   │   └── ...                    # assets, serviceorders e dashboards entram a partir do M2/M3/M4
 │   ├── src/main/resources/
-│   │   ├── application*.yml       # perfis local, docker e prod
-│   │   └── db/migration/          # Flyway (V1__baseline.sql)
+│   │   ├── application*.yml       # perfis local, docker, prod e test
+│   │   └── db/migration/          # Flyway (V1__baseline.sql, V2__identity_organizations_access.sql)
 │   ├── src/test/java/com/opsmanager/  # testes unitários, integração (Testcontainers) e ArchUnit
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   └── Dockerfile
 ├── frontend/                      # SPA Angular 22 + Angular Material
 │   ├── src/app/
-│   │   ├── features/home/         # página inicial com status da API
-│   │   └── ...
+│   │   ├── core/                  # auth (signals, tokens, guards, validators), http (interceptors, ProblemDetail),
+│   │   │                          # api (AdminApiService), forms, models, notifications
+│   │   ├── layout/shell/          # sidenav por papel, seletor de organização e menu do usuário
+│   │   ├── features/
+│   │   │   ├── home/              # página inicial com status da API
+│   │   │   ├── auth/              # login, cadastro de organização e aceite de convite
+│   │   │   ├── dashboard/         # visão inicial autenticada
+│   │   │   ├── profile/           # perfil e troca de senha
+│   │   │   └── admin/             # membros, convites, departamentos, configurações, SLA e auditoria
+│   │   └── shared/                # componentes reutilizáveis (toast, confirm dialog) e utilitários
+│   ├── src/testing/               # helpers de teste (auth-testing, dom)
 │   ├── proxy.conf.json            # /api e /actuator → http://localhost:8080
 │   ├── nginx.conf
 │   └── Dockerfile
@@ -129,16 +141,16 @@ opsmanager/
 
 ## Roadmap resumido
 
-| Fase | Tema | Entregável principal |
-| --- | --- | --- |
-| **0** | Fundação e DevOps | Scafolds, Docker Compose, Flyway, CI verde, OpenAPI, ArchUnit |
-| **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base |
-| **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular |
-| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico |
-| **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria |
-| **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 |
+| Fase | Tema | Entregável principal | Status |
+| --- | --- | --- | --- |
+| **0** | Fundação e DevOps | Scafolds, Docker Compose, Flyway, CI, OpenAPI, ArchUnit | ✅ concluída (2026-12-26) |
+| **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base | ✅ concluída (2026-12-27) |
+| **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ⏳ próxima |
+| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | ⏳ planejada |
+| **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria | ⏳ planejada |
+| **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 | ⏳ planejada |
 
-Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md). A Fase 0 foi concluída em 2026-12-26 (histórias FND-01 a FND-08).
+Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md). A Fase 0 foi concluída em 2026-12-26 (histórias FND-01 a FND-08) e a Fase 1 em 2026-12-27 (histórias AUTH-01 a AUTH-05, SEC-01 a SEC-02, ORG-01 a ORG-04, USR-01, AUD-01, FE-01 a FE-03; ver [backlog](docs/09-backlog.md)).
 
 ## Competências demonstradas
 

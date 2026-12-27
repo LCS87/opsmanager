@@ -1,0 +1,125 @@
+<mat-card appearance="outlined" class="auth-card">
+  <mat-card-header>
+    <mat-card-title>Aceitar convite</mat-card-title>
+    <mat-card-subtitle>Entre para a organização à qual você foi convidado.</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (terminalError(); as error) {
+      <div class="terminal" role="alert" data-testid="terminal-error">
+        <mat-icon aria-hidden="true">link_off</mat-icon>
+        <p>{{ error }}</p>
+        <p class="terminal__hint">
+          Peça ao administrador da organização que envie um novo convite.
+        </p>
+        <a matButton="filled" routerLink="/login">Ir para o login</a>
+      </div>
+    } @else {
+      @if (formError(); as error) {
+        <div class="banner banner--error" role="alert" data-testid="form-error">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Seu nome</mat-label>
+          <input
+            matInput
+            formControlName="name"
+            autocomplete="name"
+            placeholder="Nome completo"
+            required
+            data-testid="name-input"
+          />
+          <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+          @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+            <mat-error>Informe seu nome.</mat-error>
+          } @else if (serverError('name'); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            autocomplete="new-password"
+            required
+            data-testid="password-input"
+          />
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            [attr.aria-label]="hidePassword() ? 'Mostrar senha' : 'Ocultar senha'"
+            (click)="togglePassword()"
+          >
+            <mat-icon aria-hidden="true">{{
+              hidePassword() ? 'visibility' : 'visibility_off'
+            }}</mat-icon>
+          </button>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <mat-error>A senha não atende à política de segurança.</mat-error>
+          } @else if (serverError('password'); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirmar senha</mat-label>
+          <input
+            matInput
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            [errorStateMatcher]="mismatchMatcher"
+            required
+            data-testid="confirm-password-input"
+          />
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+            <mat-error>As senhas não coincidem.</mat-error>
+          }
+        </mat-form-field>
+
+        <ul class="password-rules" aria-label="Requisitos da senha">
+          @for (requirement of requirements(); track requirement.key) {
+            <li [class.met]="requirement.met">
+              <mat-icon aria-hidden="true">
+                {{ requirement.met ? 'check_circle' : 'radio_button_unchecked' }}
+              </mat-icon>
+              <span>{{ requirement.label }}</span>
+            </li>
+          }
+        </ul>
+
+        <p class="hint">Se você já tem uma conta no OpsManager, sua senha atual será mantida.</p>
+
+        <button
+          matButton="filled"
+          type="submit"
+          class="submit"
+          [disabled]="submitting()"
+          data-testid="submit-button"
+        >
+          @if (submitting()) {
+            <mat-spinner diameter="18" aria-hidden="true" />
+            <span>Aceitando...</span>
+          } @else {
+            <span>Aceitar convite</span>
+          }
+        </button>
+      </form>
+
+      <p class="auth-card__alt">
+        Já tem uma conta?
+        <a routerLink="/login">Entrar</a>
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

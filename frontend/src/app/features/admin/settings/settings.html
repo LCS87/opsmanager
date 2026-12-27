@@ -1,0 +1,149 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1>Configurações da organização</h1>
+      <p>Dados cadastrais e fuso horário usados em toda a plataforma para esta organização.</p>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="banner banner--error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ error }}</span>
+      <button matButton type="button" (click)="load()">Tentar novamente</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-row" role="status">
+      <mat-spinner diameter="28" aria-hidden="true" />
+      <span>Carregando configurações...</span>
+    </div>
+  } @else if (organization(); as org) {
+    @if (!canManage()) {
+      <div class="banner banner--info" role="status" data-testid="readonly-banner">
+        <mat-icon aria-hidden="true">visibility</mat-icon>
+        <span>Somente administradores da organização podem alterar estas configurações.</span>
+      </div>
+    }
+
+    @if (formError(); as error) {
+      <div class="banner banner--error" role="alert" data-testid="form-error">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <div class="settings-grid">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">business</mat-icon>
+          <mat-card-title>Dados da organização</mat-card-title>
+          <mat-card-subtitle>Identificação e localização</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="name" required data-testid="org-name-input" />
+              @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+                <mat-error>Informe o nome da organização.</mat-error>
+              } @else if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+                <mat-error>O nome deve ter no máximo 120 caracteres.</mat-error>
+              } @else if (serverError('name'); as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>CPF ou CNPJ</mat-label>
+              <input
+                matInput
+                formControlName="document"
+                inputmode="numeric"
+                placeholder="Opcional"
+                data-testid="org-document-input"
+              />
+              @if (org.document) {
+                <mat-hint>O documento cadastrado não pode ser removido nesta versão.</mat-hint>
+              } @else {
+                <mat-hint>Opcional — pode informar com ou sem máscara.</mat-hint>
+              }
+              @if (form.controls.document.touched && form.controls.document.hasError('document')) {
+                <mat-error>Informe um CPF ou CNPJ válido.</mat-error>
+              } @else if (serverError('document'); as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Fuso horário</mat-label>
+              <mat-select formControlName="timezone" data-testid="org-timezone-select">
+                @for (zone of timezones(); track zone.value) {
+                  <mat-option [value]="zone.value">{{ zone.label }}</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.timezone.touched && form.controls.timezone.hasError('required')) {
+                <mat-error>Selecione o fuso horário.</mat-error>
+              } @else if (serverError('timezone'); as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            @if (canManage()) {
+              <button
+                matButton="filled"
+                type="submit"
+                [disabled]="saving() || form.invalid"
+                data-testid="save-organization-button"
+              >
+                @if (saving()) {
+                  <mat-spinner diameter="18" aria-hidden="true" />
+                  <span>Salvando...</span>
+                } @else {
+                  <span>Salvar alterações</span>
+                }
+              </button>
+            }
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">fingerprint</mat-icon>
+          <mat-card-title>Identificadores</mat-card-title>
+          <mat-card-subtitle>Metadados controlados pela plataforma</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="facts">
+            <div>
+              <dt>Identificador (slug)</dt>
+              <dd data-testid="org-slug">{{ org.slug }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <span class="chip chip--success">{{
+                  org.status === 'ACTIVE' ? 'Ativa' : org.status
+                }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Criada em</dt>
+              <dd>{{ formatDateTime(org.createdAt) }}</dd>
+            </div>
+            <div>
+              <dt>Última atualização</dt>
+              <dd>{{ formattedUpdatedAt() }}</dd>
+            </div>
+          </dl>
+          <p class="note">
+            O identificador é gerado automaticamente a partir do nome no cadastro e não é alterado
+            depois.
+          </p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

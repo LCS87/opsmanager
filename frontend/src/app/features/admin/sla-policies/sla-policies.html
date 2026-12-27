@@ -1,0 +1,77 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1>Políticas de SLA</h1>
+      <p>
+        Prazos de resposta e resolução por prioridade. Esses limites serão usados no cálculo de SLA
+        das ordens de serviço nas próximas fases.
+      </p>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="banner banner--error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ error }}</span>
+      <button matButton type="button" (click)="load()">Tentar novamente</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-row" role="status">
+      <mat-spinner diameter="28" aria-hidden="true" />
+      <span>Carregando políticas de SLA...</span>
+    </div>
+  } @else {
+    <div class="sla-grid">
+      @for (policy of orderedPolicies(); track policy.priority) {
+        <mat-card
+          appearance="outlined"
+          class="sla-card"
+          [class.priority--critical]="policy.priority === 'CRITICAL'"
+          [class.priority--high]="policy.priority === 'HIGH'"
+          [class.priority--medium]="policy.priority === 'MEDIUM'"
+          [class.priority--low]="policy.priority === 'LOW'"
+          [attr.data-testid]="'sla-card-' + policy.priority"
+        >
+          <mat-card-header>
+            <span class="priority-dot" aria-hidden="true"></span>
+            <mat-card-title>{{ priorityLabels[policy.priority] }}</mat-card-title>
+            <mat-card-subtitle>
+              {{ policy.updatedBy ? 'Personalizada' : 'Padrão do sistema' }}
+            </mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <dl class="sla-values">
+              <div>
+                <dt>Resposta</dt>
+                <dd data-testid="sla-response">{{ formatDuration(policy.responseMinutes) }}</dd>
+                <span class="raw">{{ policy.responseMinutes }} min</span>
+              </div>
+              <div>
+                <dt>Resolução</dt>
+                <dd data-testid="sla-resolution">{{ formatDuration(policy.resolutionMinutes) }}</dd>
+                <span class="raw">{{ policy.resolutionMinutes }} min</span>
+              </div>
+            </dl>
+            <p class="updated-at">Atualizada em {{ formatDateTime(policy.updatedAt) }}</p>
+          </mat-card-content>
+          @if (canManage()) {
+            <mat-card-actions align="end">
+              <button
+                matButton="outlined"
+                type="button"
+                (click)="openEdit(policy)"
+                [attr.aria-label]="'Editar política de SLA ' + priorityLabels[policy.priority]"
+                data-testid="edit-sla-button"
+              >
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Editar
+              </button>
+            </mat-card-actions>
+          }
+        </mat-card>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,215 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1>Meu perfil</h1>
+      <p>Gerencie seus dados de conta e sua senha de acesso.</p>
+    </div>
+  </header>
+
+  @if (loadError(); as error) {
+    <div class="banner banner--error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ error }}</span>
+      <button matButton type="button" (click)="loadProfile()">Tentar novamente</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      <span>Carregando perfil...</span>
+    </div>
+  } @else if (profile(); as data) {
+    <div class="profile-grid">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">badge</mat-icon>
+          <mat-card-title>Dados da conta</mat-card-title>
+          <mat-card-subtitle>{{ data.email }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="facts">
+            <div>
+              <dt>Situação</dt>
+              <dd>{{ data.status === 'ACTIVE' ? 'Ativa' : data.status }}</dd>
+            </div>
+            <div>
+              <dt>Último login</dt>
+              <dd>{{ formattedLastLogin() }}</dd>
+            </div>
+            <div>
+              <dt>Conta criada em</dt>
+              <dd>{{ formattedCreatedAt() }}</dd>
+            </div>
+          </dl>
+
+          @if (profileError(); as error) {
+            <div class="banner banner--error" role="alert" data-testid="profile-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ error }}</span>
+            </div>
+          }
+
+          <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Nome</mat-label>
+              <input
+                matInput
+                formControlName="name"
+                autocomplete="name"
+                required
+                data-testid="profile-name-input"
+              />
+              @if (
+                profileForm.controls.name.touched && profileForm.controls.name.hasError('required')
+              ) {
+                <mat-error>Informe seu nome.</mat-error>
+              } @else if (
+                profileForm.controls.name.touched && profileForm.controls.name.hasError('maxlength')
+              ) {
+                <mat-error>O nome deve ter no máximo 120 caracteres.</mat-error>
+              } @else if (profileFieldErrors()['name']; as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>E-mail</mat-label>
+              <input matInput type="email" [value]="data.email" readonly disabled />
+              <mat-hint>O e-mail de login não pode ser alterado nesta versão.</mat-hint>
+            </mat-form-field>
+
+            <button
+              matButton="filled"
+              type="submit"
+              [disabled]="savingProfile() || profileForm.invalid"
+              data-testid="save-profile-button"
+            >
+              @if (savingProfile()) {
+                <mat-spinner diameter="18" aria-hidden="true" />
+                <span>Salvando...</span>
+              } @else {
+                <span>Salvar alterações</span>
+              }
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">lock_reset</mat-icon>
+          <mat-card-title>Trocar senha</mat-card-title>
+          <mat-card-subtitle
+            >Todas as sessões ativas serão encerradas após a troca.</mat-card-subtitle
+          >
+        </mat-card-header>
+        <mat-card-content>
+          @if (passwordError(); as error) {
+            <div class="banner banner--error" role="alert" data-testid="password-error">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              <span>{{ error }}</span>
+            </div>
+          }
+
+          <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+            <mat-form-field appearance="outline">
+              <mat-label>Senha atual</mat-label>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                required
+                data-testid="current-password-input"
+              />
+              @if (
+                passwordForm.controls.currentPassword.touched &&
+                passwordForm.controls.currentPassword.hasError('required')
+              ) {
+                <mat-error>Informe sua senha atual.</mat-error>
+              } @else if (passwordFieldErrors()['currentPassword']; as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Nova senha</mat-label>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                required
+                data-testid="new-password-input"
+              />
+              <button
+                matIconButton
+                matSuffix
+                type="button"
+                [attr.aria-label]="hidePassword() ? 'Mostrar senhas' : 'Ocultar senhas'"
+                (click)="togglePassword()"
+              >
+                <mat-icon aria-hidden="true">{{
+                  hidePassword() ? 'visibility' : 'visibility_off'
+                }}</mat-icon>
+              </button>
+              @if (
+                passwordForm.controls.newPassword.touched &&
+                passwordForm.controls.newPassword.invalid
+              ) {
+                <mat-error>A nova senha não atende à política de segurança.</mat-error>
+              } @else if (passwordFieldErrors()['newPassword']; as message) {
+                <mat-error>{{ message }}</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Confirmar nova senha</mat-label>
+              <input
+                matInput
+                [type]="hidePassword() ? 'password' : 'text'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                [errorStateMatcher]="mismatchMatcher"
+                required
+                data-testid="confirm-password-input"
+              />
+              @if (
+                passwordForm.controls.confirmPassword.touched &&
+                passwordForm.hasError('passwordMismatch')
+              ) {
+                <mat-error>As senhas não coincidem.</mat-error>
+              }
+            </mat-form-field>
+
+            <ul class="password-rules" aria-label="Requisitos da nova senha">
+              @for (requirement of requirements(); track requirement.key) {
+                <li [class.met]="requirement.met">
+                  <mat-icon aria-hidden="true">
+                    {{ requirement.met ? 'check_circle' : 'radio_button_unchecked' }}
+                  </mat-icon>
+                  <span>{{ requirement.label }}</span>
+                </li>
+              }
+            </ul>
+
+            <button
+              matButton="filled"
+              type="submit"
+              [disabled]="savingPassword() || passwordForm.invalid"
+              data-testid="change-password-button"
+            >
+              @if (savingPassword()) {
+                <mat-spinner diameter="18" aria-hidden="true" />
+                <span>Alterando...</span>
+              } @else {
+                <span>Alterar senha</span>
+              }
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

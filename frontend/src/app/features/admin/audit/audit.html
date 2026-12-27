@@ -1,0 +1,163 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1>Auditoria</h1>
+      <p>
+        Trilha append-only das ações sensíveis da organização. Dados sensíveis (senhas, tokens e
+        segredos) são removidos antes da gravação.
+      </p>
+    </div>
+  </header>
+
+  @if (filterError(); as error) {
+    <div class="banner banner--error" role="alert" data-testid="audit-filter-error">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <mat-form-field appearance="outline">
+          <mat-label>Ação</mat-label>
+          <input
+            matInput
+            formControlName="action"
+            placeholder="Ex.: MEMBER_ROLE_CHANGED"
+            data-testid="audit-action-input"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de entidade</mat-label>
+          <input
+            matInput
+            formControlName="entityType"
+            placeholder="Ex.: Membership"
+            data-testid="audit-entity-type-input"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>ID da entidade</mat-label>
+          <input
+            matInput
+            formControlName="entityId"
+            placeholder="UUID"
+            data-testid="audit-entity-id-input"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>De</mat-label>
+          <input
+            matInput
+            type="datetime-local"
+            formControlName="from"
+            data-testid="audit-from-input"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Até</mat-label>
+          <input matInput type="datetime-local" formControlName="to" data-testid="audit-to-input" />
+        </mat-form-field>
+
+        <div class="filters__actions">
+          <button matButton="filled" type="submit" data-testid="apply-filters">Filtrar</button>
+          <button matButton type="button" (click)="clearFilters()">Limpar</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card appearance="outlined" class="table-card">
+    <mat-card-content>
+      @if (loading()) {
+        <div class="loading-row" role="status">
+          <mat-spinner diameter="28" aria-hidden="true" />
+          <span>Carregando registros de auditoria...</span>
+        </div>
+      } @else if (page().content.length === 0) {
+        <div class="empty-state" data-testid="audit-empty">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <strong>Nenhum registro encontrado</strong>
+          <span>Ajuste os filtros para ampliar o período ou a busca.</span>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table mat-table [dataSource]="page().content" class="data-table">
+            <ng-container matColumnDef="occurredAt">
+              <th mat-header-cell *matHeaderCellDef>Data/hora</th>
+              <td mat-cell *matCellDef="let log" class="nowrap">
+                {{ formatDateTime(log.occurredAt) }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actor">
+              <th mat-header-cell *matHeaderCellDef>Ator</th>
+              <td mat-cell *matCellDef="let log">{{ log.actorEmail || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Ação</th>
+              <td mat-cell *matCellDef="let log">
+                <span class="action-code">{{ log.action }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="entity">
+              <th mat-header-cell *matHeaderCellDef>Entidade</th>
+              <td mat-cell *matCellDef="let log">
+                <div class="cell-stack">
+                  <span class="cell-main">{{ log.entityType }}</span>
+                  @if (log.entityId) {
+                    <span class="cell-sub">{{ log.entityId }}</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="summary">
+              <th mat-header-cell *matHeaderCellDef>Resumo</th>
+              <td mat-cell *matCellDef="let log">
+                <span class="summary-cell">{{ log.summary || '—' }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Detalhes</th>
+              <td mat-cell *matCellDef="let log">
+                <div class="cell-actions">
+                  <button
+                    matButton
+                    type="button"
+                    (click)="openDetail(log)"
+                    [attr.aria-label]="'Ver detalhes de ' + log.action"
+                    data-testid="audit-detail-button"
+                  >
+                    <mat-icon aria-hidden="true">visibility</mat-icon>
+                    Ver
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="page().totalElements"
+          [pageIndex]="pageIndex()"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="[10, 20, 50, 100]"
+          (page)="onPage($event)"
+          aria-label="Paginação de auditoria"
+        />
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

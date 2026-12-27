@@ -1,0 +1,99 @@
+<section class="page">
+  <header class="page__header">
+    <div class="page__titles">
+      <h1 data-testid="dashboard-greeting">Olá, {{ firstName() }}!</h1>
+      <p>
+        Você está na organização <strong>{{ activeOrganization()?.name }}</strong> com o papel
+        <strong>{{ roleLabel() }}</strong>.
+      </p>
+    </div>
+    <div class="page__actions">
+      <a matButton="outlined" routerLink="/app/perfil">
+        <mat-icon aria-hidden="true">person</mat-icon>
+        Meu perfil
+      </a>
+    </div>
+  </header>
+
+  <div class="summary-grid">
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">business</mat-icon>
+        <mat-card-title>Organização ativa</mat-card-title>
+        <mat-card-subtitle>Tenant atual da sua sessão</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="facts">
+          <div>
+            <dt>Nome</dt>
+            <dd data-testid="active-org-name">{{ activeOrganization()?.name }}</dd>
+          </div>
+          <div>
+            <dt>Identificador</dt>
+            <dd>{{ activeOrganization()?.slug || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Seu papel</dt>
+            <dd>{{ roleLabel() }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar aria-hidden="true">account_circle</mat-icon>
+        <mat-card-title>Sua conta</mat-card-title>
+        <mat-card-subtitle>Identidade usada para autenticação</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="facts">
+          <div>
+            <dt>Nome</dt>
+            <dd data-testid="user-name">{{ user()?.name }}</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{{ user()?.email }}</dd>
+          </div>
+          <div>
+            <dt>Organizações</dt>
+            <dd>{{ organizations().length }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <section aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title" class="section-heading">Atalhos</h2>
+    <div class="action-grid">
+      @for (action of actions(); track action.route) {
+        <a
+          mat-card
+          appearance="outlined"
+          class="action-card"
+          [routerLink]="action.route"
+          [attr.data-testid]="'shortcut-' + action.route"
+        >
+          <span class="action-card__icon" aria-hidden="true">
+            <mat-icon>{{ action.icon }}</mat-icon>
+          </span>
+          <span class="action-card__body">
+            <span class="action-card__title">{{ action.label }}</span>
+            <span class="action-card__description">{{ action.description }}</span>
+          </span>
+          <mat-icon class="action-card__arrow" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  </section>
+
+  <mat-card appearance="outlined" class="next-phases">
+    <mat-card-content>
+      <strong>Próximas fases:</strong>
+      ativos, solicitações, ordens de serviço, dashboards e relatórios chegam nas entregas seguintes
+      (M2 a M5). Nesta fase, a plataforma cobre identidade, organizações e controle de acesso.
+    </mat-card-content>
+  </mat-card>
+</section>

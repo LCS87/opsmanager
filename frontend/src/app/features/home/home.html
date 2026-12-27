@@ -1,3 +1,18 @@
+<header class="topnav">
+  <a class="topnav__brand" routerLink="/" aria-label="OpsManager - página inicial">
+    <span class="topnav__mark" aria-hidden="true"><mat-icon>hub</mat-icon></span>
+    <span>OpsManager</span>
+  </a>
+  <nav class="topnav__actions" aria-label="Acesso">
+    @if (auth.isAuthenticated()) {
+      <a matButton="filled" routerLink="/app" data-testid="go-to-app">Acessar painel</a>
+    } @else {
+      <a matButton="text" routerLink="/login" data-testid="go-to-login">Entrar</a>
+      <a matButton="filled" routerLink="/register" data-testid="go-to-register">Criar conta</a>
+    }
+  </nav>
+</header>
+
 <main class="home">
   <section class="hero" aria-labelledby="hero-title">
     <p class="hero__badge">
@@ -25,7 +40,7 @@
     <mat-card-content>
       @switch (apiStatus()) {
         @case ('checking') {
-          <p class="status__text" data-testid="api-status">Verificando conexão com a API…</p>
+          <p class="status__text" data-testid="api-status">Verificando conexão com a API.</p>
         }
         @case ('online') {
           <p class="status__text status__text--online" data-testid="api-status">
