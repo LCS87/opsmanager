@@ -4,7 +4,7 @@
 
 Centraliza organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria em um único produto multi-tenant.
 
-> **Status:** Fases 0 (Fundação e DevOps) e 1 (Identidade, Organizações e Acesso) concluídas — cadastro de empresa, login JWT com refresh rotativo, RBAC, multi-tenancy, membros, convites, departamentos, configurações, políticas de SLA, auditoria e telas Angular funcionando de ponta a ponta. Próxima etapa: Fase 2 (Gestão de Ativos), ver [roadmap](docs/08-roadmap.md).
+> **Status:** Fases 0 (Fundação e DevOps), 1 (Identidade, Organizações e Acesso) e 2 (Gestão de Ativos) concluídas — cadastro de empresa, login JWT com refresh rotativo, RBAC, multi-tenancy, módulo ativos CRUD com ciclo de vida, telas Angular funcionando de ponta a ponta. Próxima etapa: Fase 3 (Solicitações e Ordens de Serviço), ver [roadmap](docs/08-roadmap.md).
 
 ---
 
@@ -145,8 +145,8 @@ opsmanager/
 | --- | --- | --- | --- |
 | **0** | Fundação e DevOps | Scafolds, Docker Compose, Flyway, CI, OpenAPI, ArchUnit | ✅ concluída (2026-12-26) |
 | **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base | ✅ concluída (2026-12-27) |
-| **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ⏳ próxima |
-| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | ⏳ planejada |
+| **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ✅ concluída |
+| **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | 🚧 em andamento |
 | **4** | Dashboards, relatórios e auditoria | Indicadores com cache Redis, exportação CSV, consulta de auditoria | ⏳ planejada |
 | **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 | ⏳ planejada |
 
