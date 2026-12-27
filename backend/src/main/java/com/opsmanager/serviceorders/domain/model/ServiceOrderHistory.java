@@ -3,6 +3,7 @@ package com.opsmanager.serviceorders.domain.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Registro de histórico de uma Ordem de Serviço.

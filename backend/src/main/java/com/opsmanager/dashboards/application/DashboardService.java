@@ -145,8 +145,7 @@ public class DashboardService {
     public List<Map<String, Object>> getOrdensRecentes(UUID organizationId, int limit) {
         Query query = entityManager.createQuery(
                 "SELECT new map(o.orderNumber as orderNumber, o.title as title, o.status as status, o.createdAt as createdAt) " +
-                        "FROM ServiceOrder o WHERE o.organizationId = :orgId ORDER BY o.createdAt DESC"),
-                Object[].class);
+                        "FROM ServiceOrder o WHERE o.organizationId = :orgId ORDER BY o.createdAt DESC");
         query.setParameter("orgId", organizationId);
         query.setMaxResults(limit);
         List<Object[]> rows = query.getResultList();

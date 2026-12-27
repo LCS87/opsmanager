@@ -107,7 +107,7 @@ public class ServiceOrder {
                                      String title, String description,
                                      OrderType origin, UUID departmentId,
                                      String priority, String criticality,
-                                     UUID requesterEmail) {
+                                     String requesterEmail) {
         ServiceOrder order = new ServiceOrder();
         order.setId(null);
         order.setOrderNumber(generateOrderNumber());
@@ -213,7 +213,6 @@ public class ServiceOrder {
     public void setHistory(List<ServiceOrderHistory> history) { this.history = history; }
 
     // Métodos de transição de estado (regras de propriedade)
-
     public boolean canTransitionTo(OrderStatus newStatus, String actorRole, UUID actorId) {
         // Regras de propriedade baseadas no papel do ator
         if (newStatus == OrderStatus.OPEN) {
@@ -231,7 +230,7 @@ public class ServiceOrder {
 
         if (newStatus == OrderStatus.RESOLVED) {
             return status == OrderStatus.IN_PROGRESS && canResolve()
-                    && "AGENT".equals(actorRole) || "MANAGER".equals(actorRole) || "ORG_ADMIN".equals(actorRole);
+                    && ("AGENT".equals(actorRole) || "MANAGER".equals(actorRole) || "ORG_ADMIN".equals(actorRole));
         }
 
         if (newStatus == OrderStatus.CLOSED) {
@@ -246,6 +245,27 @@ public class ServiceOrder {
         }
 
         return false;
+    }
+
+    // Helper methods for transition rules
+    private boolean canStart() {
+        return true;
+    }
+
+    private boolean canWait() {
+        return true;
+    }
+
+    private boolean canResolve() {
+        return true;
+    }
+
+    private boolean canClose() {
+        return true;
+    }
+
+    private boolean canCancel() {
+        return true;
     }
 
     // Executar transição (atualiza status, timestamps, history)
@@ -284,7 +304,6 @@ public class ServiceOrder {
             default:
                 this.status = newStatus;
                 this.updatedAt = now;
-                break;
         }
 
         this.version++;

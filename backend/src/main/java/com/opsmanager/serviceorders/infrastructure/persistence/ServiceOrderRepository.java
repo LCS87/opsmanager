@@ -1,16 +1,19 @@
 package com.opsmanager.serviceorders.infrastructure.persistence;
 
+import com.opsmanager.serviceorders.domain.model.OrderStatus;
 import com.opsmanager.serviceorders.domain.model.ServiceOrder;
 import com.opsmanager.serviceorders.domain.model.ServiceOrderComment;
 import com.opsmanager.serviceorders.domain.model.ServiceOrderHistory;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
-import org.springframework.stereotype.Repository;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Repository;
 
 @Repository
 public class ServiceOrderRepository {
@@ -114,7 +117,7 @@ public class ServiceOrderRepository {
             params.put("title", "%" + titleQuery + "%");
         }
 
-        Query query = entityManager.createQuery(jpql, Long.class);
+        TypedQuery<Long> query = entityManager.createQuery(jpql, Long.class);
         params.forEach(query::setParameter);
         return query.getSingleResult();
     }
