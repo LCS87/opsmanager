@@ -9,6 +9,11 @@ spring:
   flyway:
     enabled: true
 
+app:
+  security:
+    # BCrypt rapido apenas nos testes (producao usa 12).
+    bcrypt-strength: 4
+
 management:
   endpoint:
     health:

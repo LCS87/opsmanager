@@ -1,8 +1,14 @@
 package com.opsmanager.shared.presentation.error;
 
+import com.opsmanager.shared.application.exception.AccountLockedException;
 import com.opsmanager.shared.application.exception.BusinessRuleException;
 import com.opsmanager.shared.application.exception.ConflictException;
+import com.opsmanager.shared.application.exception.InvalidCredentialsException;
 import com.opsmanager.shared.application.exception.ResourceNotFoundException;
+import com.opsmanager.shared.application.exception.ServiceUnavailableException;
+import com.opsmanager.shared.application.exception.TooManyRequestsException;
+import com.opsmanager.shared.application.exception.UnauthenticatedException;
+import com.opsmanager.shared.application.exception.UnprocessableEntityException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
@@ -13,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +28,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -118,6 +127,73 @@ public class GlobalExceptionHandler {
         return respond(
                 ErrorCode.ACCESS_DENIED,
                 "Você não tem permissão para realizar esta operação.",
+                request);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ResponseEntity<ProblemDetail> handleInvalidCredentials(
+            InvalidCredentialsException ex, HttpServletRequest request) {
+        return respond(ErrorCode.INVALID_CREDENTIALS, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnauthenticatedException.class)
+    ResponseEntity<ProblemDetail> handleUnauthenticated(
+            UnauthenticatedException ex, HttpServletRequest request) {
+        return respond(ErrorCode.UNAUTHENTICATED, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(AccountLockedException.class)
+    ResponseEntity<ProblemDetail> handleAccountLocked(
+            AccountLockedException ex, HttpServletRequest request) {
+        return respond(ErrorCode.ACCOUNT_LOCKED, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyRequests(
+            TooManyRequestsException ex, HttpServletRequest request) {
+        return respond(ErrorCode.TOO_MANY_REQUESTS, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnprocessableEntityException.class)
+    ResponseEntity<ProblemDetail> handleUnprocessableEntity(
+            UnprocessableEntityException ex, HttpServletRequest request) {
+        return respond(ErrorCode.UNPROCESSABLE_ENTITY, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    ResponseEntity<ProblemDetail> handleServiceUnavailable(
+            ServiceUnavailableException ex, HttpServletRequest request) {
+        log.warn(
+                "Dependência indisponível (path={}): {}", request.getRequestURI(), ex.getMessage());
+        return respond(ErrorCode.SERVICE_UNAVAILABLE, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ProblemDetail> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        String field = Objects.requireNonNullElse(ex.getName(), "parâmetro");
+        return validationResponse(List.of(new FieldViolation(field, "valor inválido")), request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    ResponseEntity<ProblemDetail> handleMissingParameter(
+            MissingServletRequestParameterException ex, HttpServletRequest request) {
+        return validationResponse(
+                List.of(new FieldViolation(ex.getParameterName(), "parâmetro obrigatório")),
+                request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ProblemDetail> handleDataIntegrity(
+            DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn(
+                "Violação de integridade (traceId={}, path={}): {}",
+                ProblemDetailFactory.currentTraceId(),
+                request.getRequestURI(),
+                ex.getMostSpecificCause().getClass().getSimpleName());
+        return respond(
+                ErrorCode.CONFLICT,
+                "Os dados informados conflitam com registros existentes.",
                 request);
     }
 

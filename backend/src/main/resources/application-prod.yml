@@ -7,6 +7,12 @@ springdoc:
   swagger-ui:
     enabled: false
 
+app:
+  security:
+    jwt:
+      # Em producao o segredo e obrigatorio via ambiente (sem valor padrao).
+      secret: ${JWT_SECRET}
+
 management:
   endpoint:
     health:
