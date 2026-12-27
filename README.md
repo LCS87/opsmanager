@@ -4,7 +4,7 @@
 
 Centraliza organizações, equipes, ativos, solicitações, ordens de serviço, SLA, indicadores e auditoria em um único produto multi-tenant.
 
-> **Status:** Fases 0 (Fundação e DevOps), 1 (Identidade, Organizações e Acesso) e 2 (Gestão de Ativos) concluídas — cadastro de empresa, login JWT com refresh rotativo, RBAC, multi-tenancy, módulo ativos CRUD com ciclo de vida, telas Angular funcionando de ponta a ponta. Próxima etapa: Fase 3 (Solicitações e Ordens de Serviço), ver [roadmap](docs/08-roadmap.md).
+> **Status:** Todas as fases (M0 a M5) concluídas — plataforma OpsManager completa com módulos de autenticação, gestão de ativos, solicitações/ordens de serviço, dashboards/indicadores e hardening/entrega (E2E, observability, performance, Docker/CD/release v1.0.0). Cadastro de empresa, login JWT, RBAC, multi-tenancy, ativos CRUD, service orders com máquina de estados, dashboards em tempo real e auditoria completa de ponta a ponta.
 
 ---
 
@@ -147,7 +147,7 @@ opsmanager/
 | **1** | Identidade, organizações e acesso | Cadastro de empresa, login JWT, RBAC, multi-tenancy, membros, convites, auditoria base | ✅ concluída (2026-12-27) |
 | **2** | Gestão de ativos | CRUD de ativos com filtros, ciclo de vida e telas Angular | ✅ concluída |
 | **3** | Solicitações e ordens de serviço | Abertura, triagem, atribuição, máquina de estados, comentários, histórico | ✅ concluída |
-| **4** | Dashboards, relatórios e auditoria | Cards de indicadores, filtros, timeline, exportação CSV, consulta de auditoria | 🚧 em andamento |
+| **4** | Dashboards, relatórios e auditoria | Cards de indicadores, filtros, timeline, exportação CSV, consulta de auditoria | ✅ concluída |
 | **5** | Hardening e entrega | E2E, performance, observabilidade, deploy de demonstração, release v1.0.0 | ✅ concluída |
 
 Detalhes e critérios de saída em [docs/08-roadmap.md](docs/08-roadmap.md). A Fase 0 foi concluída em 2026-12-26 (histórias FND-01 a FND-08) e a Fase 1 em 2026-12-27 (histórias AUTH-01 a AUTH-05, SEC-01 a SEC-02, ORG-01 a ORG-04, USR-01, AUD-01, FE-01 a FE-03; ver [backlog](docs/09-backlog.md)).
@@ -214,6 +214,54 @@ cd frontend && npm run format:check && npm run lint && npm run test:ci && npm ru
 ```
 
 > O Docker precisa estar ativo para `./mvnw verify`: os testes de integração sobem `postgres:17-alpine` e `redis:7.4-alpine` via Testcontainers.
+
+## Interface
+
+A seguir, descreve-se as principais telas (screens) implementadas em Angular Material 3, com sinalização e componentes standalone/zoneless. As capturas de tela podem ser geradas a partir de `npm run build` e adicionadas abaixo.
+
+### M3 — Solicitações e Ordens de Serviço
+
+**Lista de Ordens de Serviço**
+- Tabela `mat-table` com colunas: OS number, title, status, priority, origin, actions (transitar, atribuir, comentar)
+- Filtros superiores: select de status (OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED/CANCELED), input de título, select de solicitante, select de departamento, date range picker
+- Paginação integrada ao backend
+- Estado vazio quando não há ordens cadastradas
+
+**Formulário de Criação de OS**
+- Campos: title (obrigatório), description (opcional), origin select (REQUEST/CORRECTIVE/INCIDENT), priority select, criticality select, department select, requester info
+- Validação de número de OS único por organização
+- Submissão via `POST /api/v1/service-orders`
+
+**Detalhe da OS**
+- Timeline horizontal com eventos: CREATED, STATUS_CHANGED, COMMENTED, ASSIGNED
+- Formulário de comentário (tipo PUBLIC/INTERNAL)
+- Ações de transição: START, WAIT, RESOLVE, CLOSE, CANCEL
+- Atribuir responsável com validação de role
+
+### M4 — Dashboards e Auditoria
+
+**Dashboard (Visão Geral)**
+- Grid responsivo de cards `MatCard`: pendências (count, criticality high), aderença ao SLA (percentage, criticality medium/high/low), MTFR (minutos), MTTR (horas), top ativos (número, nome)
+- 3 tabelas `MatTable`: ordens por status, ordens recentes (OS number, title, status, createdAt), top ativos (rank, code, name, criticality, orders)
+- Filtros: status, título, solicitante, departamento, período (data inicial/terminal)
+- Ordenação por createdAt/dueDate
+
+**Auditoria (Histórico)**
+- Card de filtros: ator (e-mail), ação (CREATE/UPDATE/DELETE), entidade (ServiceOrder/Asset/Member), período (date range)
+- Tabela `mat-table` paginada com colunas: ator, ação, entidade, resumo, data/hora
+- Menu lateral: exportar CSV, limpar filtros, ver log detalhe
+- Estado vazio quando não há logs
+
+### M5 — Hardening e Entrega
+
+**Configurações de Observability**
+- Headers `X-Request-Id` em todas as respostas HTTP
+- MDC `correlationId` visível nos logs estruturados (via slf4j-mdc)
+- Endpoints Actuator: `/actuator/health`, `/actuator/metrics`, `/actuator/info`
+
+---
+
+As imagens das interfaces podem ser adicionadas posteriormente com o padrão markdown `![description](caminho/para/imagem.png)` após a geração de screenshots via `npm run build` ou captura manual das telas em execução.
 
 ## Licença
 
