@@ -116,9 +116,28 @@ flowchart LR
 
 **Estimativa:** ~49 pontos · 4 semanas.
 
+### M4 — Dashboards, Relatórios e Auditoria
+
+**Objetivo:** transformar os dados operacionais em indicadores confiáveis, exportação e trilha de auditoria consultável.
+
+| Frente | Entregáveis |
+| --- | --- |
+| Backend | Consultas SQL de indicadores (overview, tendências, carga, top ativos), cache Redis com chaves versionadas e fallback, endpoints de dashboard, exportação CSV, consulta de auditoria com filtros e detalhe, garantias append-only |
+| Frontend | Dashboard com cards, gráficos e filtro de período; tela de auditoria com filtros e modal de detalhe (diff antes/depois); exportação CSV na lista de ordens |
+| Testes | Consultas com massa conhecida, cache hit/miss/invalidação/fallback, CSV (escaping, filtros, visibilidade), auditoria |
+
+**Critérios de saída**
+
+- Dashboard da UI reflete exatamente uma massa de teste conhecida (incluindo TFR, MTTR e aderência ao SLA).
+- Mutação em ordem invalida o cache (versão incrementada) e o próximo dashboard reflete o novo estado.
+- Exportação CSV respeita filtros e papel do usuário.
+- Administrador e auditor consultam alterações com estado anterior e posterior.
+
+**Estimativa:** ~35 pontos · 3 semanas.
+
 ---
 
-### M4 — Dashboards, Relatórios e Auditoria
+### M5 — Hardening, Qualidade e Entrega
 
 **Objetivo:** transformar os dados operacionais em indicadores confiáveis, exportação e trilha de auditoria consultável.
 

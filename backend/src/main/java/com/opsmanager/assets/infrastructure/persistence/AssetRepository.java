@@ -59,4 +59,20 @@ public class AssetRepository {
         query.setParameter("orgId", organizationId);
         return query.getSingleResult();
     }
+
+    public Optional<Asset> findBySerialNumberAndOrganization(String serialNumber, UUID organizationId) {
+        TypedQuery<Asset> query = entityManager.createQuery(
+                "SELECT a FROM Asset a WHERE a.serialNumber = :serial AND a.organizationId = :org", Asset.class);
+        query.setParameter("serial", serialNumber);
+        query.setParameter("org", organizationId);
+        return query.getResultList().stream().findFirst();
+    }
+
+    public Optional<Asset> findByCodeAndOrganization(String code, UUID organizationId) {
+        TypedQuery<Asset> query = entityManager.createQuery(
+                "SELECT a FROM Asset a WHERE a.code = :code AND a.organizationId = :org", Asset.class);
+        query.setParameter("code", code);
+        query.setParameter("org", organizationId);
+        return query.getResultList().stream().findFirst();
+    }
 }

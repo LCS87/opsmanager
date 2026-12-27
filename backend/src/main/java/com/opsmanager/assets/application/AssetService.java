@@ -8,6 +8,7 @@ import com.opsmanager.shared.application.exception.BusinessRuleException;
 import com.opsmanager.shared.application.exception.ConflictException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
+import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
@@ -189,7 +190,7 @@ public class AssetService {
 
         Query query = entityManager.createQuery(jpql, Long.class);
         params.forEach(query::setParameter);
-        return query.getSingleResult();
+        return ((Number) query.getSingleResult()).longValue();
     }
 
     // Helper: validar se código já existe na org (excluindo o próprio id)

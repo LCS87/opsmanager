@@ -1,0 +1,146 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.opsmanager:opsmanager-backend >------------------
+[INFO] Building opsmanager-backend 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ opsmanager-backend ---
+[INFO] argLine set to "-javaagent:C:\\Users\\lcost\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.16\\org.jacoco.agent-0.8.16-runtime.jar=destfile=C:\\Users\\lcost\\Documents\\Codigos\\Projetos lv1\\opsmanager\\backend\\target\\jacoco.exec"
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ opsmanager-backend ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ opsmanager-backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 193 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[15,9] cannot find symbol
+  symbol:   class LocalDate
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[16,9] cannot find symbol
+  symbol:   class LocalDate
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[18,9] cannot find symbol
+  symbol:   class UUID
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[19,9] cannot find symbol
+  symbol:   class UUID
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[20,9] cannot find symbol
+  symbol:   class UUID
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[21,9] cannot find symbol
+  symbol:   class UUID
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[22,9] cannot find symbol
+  symbol:   class LocalDate
+  location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[7,48] cannot find symbol
+  symbol:   class ProblemDetail
+  location: package com.opsmanager.shared.presentation.error
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[43,32] cannot find symbol
+  symbol:   method findBySerialNumberAndOrganization(java.lang.String,java.util.UUID)
+  location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[92,36] cannot find symbol
+  symbol:   method findBySerialNumberAndOrganization(java.lang.String,java.util.UUID)
+  location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[170,9] cannot find symbol
+  symbol:   class TypedQuery
+  location: class com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[192,37] incompatible types: java.lang.Object cannot be converted to long
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[197,31] cannot find symbol
+  symbol:   method findByCodeAndOrganization(java.lang.String,java.util.UUID)
+  location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[203,31] cannot find symbol
+  symbol:   method findByCodeAndOrganization(java.lang.String,java.util.UUID)
+  location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[73,27] cannot find symbol
+  symbol:   variable ProblemDetail
+  location: class com.opsmanager.assets.presentation.controller.AssetController
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[75,40] cannot find symbol
+  symbol:   method findById(java.lang.Long)
+  location: variable assetService of type com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[86,28] cannot find symbol
+  symbol:   method findById(java.lang.Long)
+  location: variable assetService of type com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[105,27] cannot find symbol
+  symbol:   variable ProblemDetail
+  location: class com.opsmanager.assets.presentation.controller.AssetController
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[107,40] cannot find symbol
+  symbol:   method findById(java.lang.Long)
+  location: variable assetService of type com.opsmanager.assets.application.AssetService
+[INFO] 19 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.586 s
+[INFO] Finished at: 2026-12-27T02:41:03-03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:compile (default-compile) on project opsmanager-backend: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[15,9] cannot find symbol
+[ERROR]   symbol:   class LocalDate
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[16,9] cannot find symbol
+[ERROR]   symbol:   class LocalDate
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[18,9] cannot find symbol
+[ERROR]   symbol:   class UUID
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[19,9] cannot find symbol
+[ERROR]   symbol:   class UUID
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[20,9] cannot find symbol
+[ERROR]   symbol:   class UUID
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[21,9] cannot find symbol
+[ERROR]   symbol:   class UUID
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/domain/model/AssetVo.java:[22,9] cannot find symbol
+[ERROR]   symbol:   class LocalDate
+[ERROR]   location: class com.opsmanager.assets.domain.vo.AssetVo
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[7,48] cannot find symbol
+[ERROR]   symbol:   class ProblemDetail
+[ERROR]   location: package com.opsmanager.shared.presentation.error
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[43,32] cannot find symbol
+[ERROR]   symbol:   method findBySerialNumberAndOrganization(java.lang.String,java.util.UUID)
+[ERROR]   location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[92,36] cannot find symbol
+[ERROR]   symbol:   method findBySerialNumberAndOrganization(java.lang.String,java.util.UUID)
+[ERROR]   location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[170,9] cannot find symbol
+[ERROR]   symbol:   class TypedQuery
+[ERROR]   location: class com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[192,37] incompatible types: java.lang.Object cannot be converted to long
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[197,31] cannot find symbol
+[ERROR]   symbol:   method findByCodeAndOrganization(java.lang.String,java.util.UUID)
+[ERROR]   location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/application/AssetService.java:[203,31] cannot find symbol
+[ERROR]   symbol:   method findByCodeAndOrganization(java.lang.String,java.util.UUID)
+[ERROR]   location: variable assetRepository of type com.opsmanager.assets.infrastructure.persistence.AssetRepository
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[73,27] cannot find symbol
+[ERROR]   symbol:   variable ProblemDetail
+[ERROR]   location: class com.opsmanager.assets.presentation.controller.AssetController
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[75,40] cannot find symbol
+[ERROR]   symbol:   method findById(java.lang.Long)
+[ERROR]   location: variable assetService of type com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[86,28] cannot find symbol
+[ERROR]   symbol:   method findById(java.lang.Long)
+[ERROR]   location: variable assetService of type com.opsmanager.assets.application.AssetService
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[105,27] cannot find symbol
+[ERROR]   symbol:   variable ProblemDetail
+[ERROR]   location: class com.opsmanager.assets.presentation.controller.AssetController
+[ERROR] /C:/Users/lcost/Documents/Codigos/Projetos lv1/opsmanager/backend/src/main/java/com/opsmanager/assets/presentation/controller/AssetController.java:[107,40] cannot find symbol
+[ERROR]   symbol:   method findById(java.lang.Long)
+[ERROR]   location: variable assetService of type com.opsmanager.assets.application.AssetService
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
